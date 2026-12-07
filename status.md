@@ -5,7 +5,7 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
 ## This record
 
 - The record moved onto the `edda` branch on 2026-12-06, in EDA-10's PR (#10, merged 2026-12-07 as `a903b29`): its history on `main` (the EDA-2, EDA-4 and EDA-9 commits) plus EDA-10's own changes, each with a `Code: <sha>` trailer. It was committed on `main` with EDA-9 before that. Save changes to it with `edda save`; a checkout without `.edda/` gets it with `edda init`.
-- 0.3.0 ships EDA-10 and EDA-11, so `npx edda-ai save` and `npx edda-ai init` work on the record. Except in Josh's checkout: a global `edda-ai` 0.2.0 install (`/opt/homebrew/bin/edda`) makes `npx edda-ai` there run 0.2.0, even as `npx edda-ai@0.3.0` (seen 2026-12-07; outside the repo npx gets 0.3.0). Until Josh updates or removes it, use `node bin/edda.js save` and `node bin/edda.js init` there.
+- 0.3.0 ships EDA-10 and EDA-11, so `npx edda-ai save` and `npx edda-ai init` work on the record. In Josh's checkout, `npx edda-ai` runs his global install (`/opt/homebrew/bin/edda`), even as `npx edda-ai@0.3.0`; outside the repo npx gets the requested version (seen 2026-12-07). It was 0.2.0 and was updated to 0.3.0 the same day, so update it after each release.
 - The `Code:` trailers on the record's EDA-10 commits name commits on the PR branch, which the squash merge leaves off `main`. GitHub keeps them reachable through the PR (`refs/pull/10/head`).
 
 ## Releases
