@@ -62,6 +62,7 @@ Checked 2026-11-16.
 
 - An issue can't have an empty title.
 - `AGENTS.md/CLAUDE.md` in a heading gets auto-linked as a URL; wrap it in backticks.
+- Its GitHub integration moves an issue to Done when a PR linked to it merges (EDA-10, 2026-12-07).
 
 ## git and ripgrep
 
@@ -83,6 +84,7 @@ Tested in scratch repositories for EDA-10, with git 2.54.0 (Apple Git-157), 2026
   - Rechecked with EDA-10's own `edda init`, `edda save` and hook on 2026-12-06, in a linked worktree made by `git worktree add` after init's changes were committed: headless Claude Code loaded `@edda/index.md` (two of two runs), its Write tool with `acceptEdits` and its sandboxed Bash both wrote through the link without a prompt, and Codex's `:workspace` profile wrote too. Both Claude Code runs mentioned the pointer block's placeholder sentence about saving unprompted. A worktree branched before init's changes were committed has no pointer block, so nothing loads there.
   - **`git worktree remove` deletes the copy with its unsaved edits**, exit status 0, even without `--force`: git ignores `.edda`, so it doesn't count as a change. The copy's registration is left behind as prunable. Edits to tracked files would have blocked the removal.
 - In the main worktree after EDA-10, `git log edda` fails as ambiguous ("both revision and filename"); use `refs/heads/edda` or end with `--`.
+- `git pull`, `git merge` and other fast-forwards don't run `post-checkout`; git runs `post-merge` after them instead (seen 2026-12-07: a pull that deleted `edda/` left the link missing).
 - git reports a failing `post-checkout` hook as exit status 1 from `git checkout`/`git switch`, whatever status the hook returned.
 - ripgrep searches standard input instead of the directory when stdin is a pipe or socket, as under Node's `spawnSync`; pass `stdio: ["ignore", …]` or a path.
 

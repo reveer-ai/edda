@@ -1,11 +1,11 @@
 # Status
 
-Where things stand, as of 2026-12-06. Update this as things change; Linear, git and npm are the primary sources for anything they show.
+Where things stand, as of 2026-12-07. Update this as things change; Linear, git and npm are the primary sources for anything they show.
 
 ## This record
 
-- The record moved onto the `edda` branch on 2026-12-06, in EDA-10's PR (#10): its history on `main` (the EDA-2, EDA-4 and EDA-9 commits) plus EDA-10's own changes, each with a `Code: <sha>` trailer. It was committed on `main` with EDA-9 before that. Save changes to it with `edda save`; a checkout without `.edda/` gets it with `edda init`.
-- **Until a release ships EDA-10, use this repository's own CLI on the record:** `node bin/edda.js save "<what changed>"` and `node bin/edda.js init`. The pointer block says `npx edda-ai save` and `npx edda-ai init`, which run the published 0.2.0: it has no `save` command, and its `init` doesn't know the branch layout and would create a plain `edda/` in a fresh clone. Release EDA-10 soon after it merges.
+- The record moved onto the `edda` branch on 2026-12-06, in EDA-10's PR (#10, merged 2026-12-07 as `a903b29`): its history on `main` (the EDA-2, EDA-4 and EDA-9 commits) plus EDA-10's own changes, each with a `Code: <sha>` trailer. It was committed on `main` with EDA-9 before that. Save changes to it with `edda save`; a checkout without `.edda/` gets it with `edda init`.
+- **Until a release ships EDA-10, use this repository's own CLI on the record:** `node bin/edda.js save "<what changed>"` and `node bin/edda.js init`. The pointer block says `npx edda-ai save` and `npx edda-ai init`, which run the published 0.2.0: it has no `save` command, and its `init` doesn't know the branch layout and would create a plain `edda/` in a fresh clone. EDA-10 is merged, so release it next.
 - The `Code:` trailers on the record's EDA-10 commits name commits on the PR branch, which the squash merge leaves off `main`. GitHub keeps them reachable through the PR (`refs/pull/10/head`).
 
 ## Releases
@@ -16,12 +16,13 @@ Where things stand, as of 2026-12-06. Update this as things change; Linear, git 
 
 ## Linear
 
-- Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9. EDA-10 (keep the record on its own branch) is In Progress, with PR #10 open. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
+- Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
 - On 2026-11-16 the original EDA-4 (write the skill), EDA-5 (install the skill) and EDA-6 (add the pointer) were merged into EDA-4, and EDA-5 was later reused for release automation.
 - **Stale in Linear** (Josh's to fix or leave): the Edda v1 project's summary and description still describe the skill as the spec and the record as `edda/README.md`, and the milestone "1.0.0: the Edda skill" (holding EDA-4, EDA-5 and EDA-6) describes the dropped skill plan.
 
 ## Loose ends
 
+- **Pulling the commit that moves a record off the code's branches leaves no `edda` link** (seen in this checkout on 2026-12-07, after #10 merged). Switching to the old `main` turned the link into the tracked `edda/` directory, as designed; then `git pull` deleted that directory, and git runs no `post-checkout` hook on a pull, so nothing relinked it. `edda init` fixed it. Every project that migrates will hit this in each checkout that pulls the move, until an agent follows the pointer block's fallback. A `post-merge` hook doing the same as `post-checkout` would close it; not planned yet.
 - `stash@{0}` in Josh's checkout ("EDA-4 first attempt", commit `6e48877`) holds the abandoned first attempt at EDA-4: a `SKILL.md` draft with reading, writing, tending and asking sections, init code that installs the skill and links it from `.claude/skills/`, and a test preload that makes `symlinkSync` fail. It may be raw material for the later skills. Keep or drop it: Josh's call.
 - The merged PR branches `eda-4-…`, `eda-5-…` and `eda-8-…` are still on GitHub and local. Whether to delete them is Josh's call.
 - Josh's own follow-ups on settings, from the EDA-5 design:
