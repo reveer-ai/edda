@@ -17,7 +17,7 @@ The `edda` command SHALL print a usage summary listing its commands and options,
 
 #### Scenario: No arguments
 - **WHEN** a user runs `edda` with no arguments
-- **THEN** it prints a usage summary that lists `init`, and exits with status 0
+- **THEN** it prints a usage summary that lists `init` and `save`, and exits with status 0
 
 #### Scenario: Help flag
 - **WHEN** a user runs `edda --help` or `edda -h`

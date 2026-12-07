@@ -6,7 +6,7 @@ Agents start every session knowing nothing. What a project knows tends to be sca
 
 ## Get started
 
-In the root of your repository, run:
+In your repository, run:
 
 ```sh
 npx edda-ai init
@@ -15,17 +15,45 @@ npx edda-ai init
 This sets up two things:
 
 - **`edda/index.md`**, the way into your project's record. It starts blank: what the record holds and how it's organized are up to your project's agents. From then on the file is yours, and running `edda init` again never overwrites it.
-- **A pointer to the record** at the end of whichever of `AGENTS.md` and `CLAUDE.md` you have, so agents find the record at the start of every session. If you have neither, init creates `AGENTS.md`. The pointer imports the index with `@edda/index.md`, so Claude Code loads it into every session, even after compaction. If your `CLAUDE.md` already imports `AGENTS.md`, the pointer goes only in `AGENTS.md`. The pointer belongs to Edda: init replaces it on every run, between its `<!-- edda:begin -->` and `<!-- edda:end -->` markers, and never adds it twice.
-
-Commit what init sets up, so every agent and person who checks out the repository gets it.
+- **A pointer to the record** at the end of whichever of `AGENTS.md` and `CLAUDE.md` you have, so agents find the record at the start of every session. If you have neither, init creates `AGENTS.md`. The pointer imports the index with `@edda/index.md`, so Claude Code loads it into every session, even after compaction. If your `CLAUDE.md` already imports `AGENTS.md`, the pointer goes only in `AGENTS.md`. The pointer belongs to Edda: init replaces it on every run, between its `<!-- edda:begin -->` and `<!-- edda:end -->` markers, and never adds it twice. It also tells agents to run `npx edda-ai init` if the record is missing.
 
 Edda needs Node 18 or later and has no dependencies.
+
+## In a git repository: the record's own branch
+
+In a git repository, the record doesn't go through your code's branches and pull requests. It lives on a branch of its own, `edda`, which holds only the record and shares no history with your code, and you commit and push it directly with `edda save`. Init works from the repository's root, wherever in it you run it, and sets up:
+
+- **The `edda` branch**, pushed to `origin` so the next clone finds it. If `origin` already has an `edda` branch, init uses that instead.
+- **A copy of the record at `.edda/`** in the checkout you run it in: the branch checked out there with a detached `HEAD`. Each worktree gets its own copy, inside it, so agents there can read and write the record with their tools' default settings.
+- **`edda`, a link to `.edda/`**, so the record is at `edda/` wherever you look. Checking out your code's history never touches `.edda/`.
+- **`/edda` and `/.edda` in `.gitignore`** and in `.git/info/exclude`, so your code's branches never track the record, including branches from before you ran init. A root `.ignore` with `!/edda` lets `rg --follow` search the record through the link.
+- **A `post-checkout` hook** that gives each new worktree you create with `git worktree add` its own copy and link, and puts the link back if a checkout removed it. It goes wherever `core.hooksPath` points, and a `post-checkout` hook you already have is kept and still runs.
+
+Commit the changes to `.gitignore`, `.ignore` and `AGENTS.md`/`CLAUDE.md` as usual. Nothing else is committed to your code's branches.
+
+**Everyone runs `edda init`.** In a fresh clone, it checks out `origin`'s `edda` branch. In a worktree from before the hook, it adds that worktree's copy. Running it again is always safe, and fixes a missing link or copy.
+
+**If your record is already tracked** with your code, as it was before this layout, init moves it onto the `edda` branch with its history: each commit that changed `edda/` becomes a commit on the branch, with its message, author and dates, and a `Code: <sha>` trailer naming the commit it came from. Uncommitted changes go on top as one more commit. Init then stages the removal of `edda/` from your current branch, for you to commit, and puts the link in its place. Run this in your main checkout. If an `edda` branch already exists, init stops rather than guess which record is current.
+
+**Saving the record.** `edda save "What changed"` commits everything that changed in this checkout's copy, rebases it onto the `edda` branch and `origin`'s, moves the branch, brings the other worktrees' copies up to date and pushes. Each commit ends with a `Code: <sha>` trailer naming the commit your checkout was on. With nothing to commit, it still catches the copies up. If a rebase hits a conflict, resolve it in `.edda/`, run `git -C .edda rebase --continue`, then run `edda save` again. With no `origin`, it saves locally without pushing. Outside git there's nothing to save, and it says so. The pointer block tells agents to save as soon as they change the record.
+
+Outside git, init puts the record in a plain `edda/` directory in the current directory, and you keep it however you like.
+
+### Limits
+
+- **Old branches in other worktrees** see their own copy of `edda/` from before the record moved, not the live record. Rebase them onto a branch that no longer tracks `edda/`.
+- **Search tools** don't follow the `edda` link unless told to, so a plain `rg`, or Claude Code's Grep with no path, skips the record. Search it by its path (`rg xyz edda`, or Grep with the path `edda`), or use `rg --follow`.
+- **Removing a worktree deletes unsaved changes to its copy**, without a warning, even with a plain `git worktree remove`: git ignores `.edda`, so it doesn't count as a change. Save before removing a worktree.
+- **Worktrees see each other's changes only once they're saved.** A copy with unsaved changes to a file that changed stays behind until it's saved itself.
+- **Branch protection** that matches every branch needs an exception for `edda`.
+- **Hook managers** such as husky may replace the `post-checkout` hook. Running `edda init` again sets up a worktree.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `edda init` | Sets up Edda in the current directory: `edda/index.md` (unless it exists) and the pointer in `AGENTS.md`/`CLAUDE.md` |
+| `edda init` | Sets up Edda: `edda/index.md` (unless it exists) and the pointer in `AGENTS.md`/`CLAUDE.md`, and in git, the record's branch, this checkout's copy and link, the ignore lines and the hook |
+| `edda save [message]` | Commits this checkout's changes to the record on the `edda` branch, updates the other worktrees' copies and pushes; the message defaults to `Update the record` |
 | `edda --help` | Shows usage |
 | `edda --version` | Shows the installed version |
 
