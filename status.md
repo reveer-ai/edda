@@ -33,5 +33,4 @@ Not settled. Ask Josh; don't settle them yourself.
 
 - **The principle "Agents keep the record; people decide"** says agents never decide. Josh pointed out on 2026-11-16 that agents make decisions too, and that those should be recorded. One option an agent floated: record who made each decision and why, so a person can tell an agent's call from their own. How to reword it isn't settled.
 - **Where to name who decided.** The record attributes decisions to Josh, and the EDA-5 design does too, but the EDA-8 design doesn't. Which place should say who decided hasn't been confirmed with Josh.
-- **Whether `edda init` should find the git root** instead of using the current directory. Deferred on 2026-11-15 until there's a need.
 - **A migration command (`edda update`)** for 0.1.0 records in `edda/README.md`. Deferred on 2026-11-16.
