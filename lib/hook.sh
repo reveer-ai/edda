@@ -1,10 +1,11 @@
 #!/bin/sh
-# edda-ai post-checkout hook. edda init rewrites this file on every run, so don't edit it.
-# It gives a worktree its copy of the record after a checkout: a detached checkout of the edda
-# branch at .edda/, and edda, a link to it. That covers every new worktree, and the main one
-# after checking out a commit that tracked edda/ removed the link. It never changes an existing
-# edda or .edda. A hook the project had before Edda's is kept as post-checkout.pre-edda, and
-# runs first, with the same arguments and exit status.
+# edda-ai hook. edda init installs this file as post-checkout and post-merge, and rewrites it on
+# every run, so don't edit it.
+# It gives a worktree its copy of the record after a checkout, merge or pull: a detached checkout
+# of the edda branch at .edda/, and edda, a link to it. That covers every new worktree, and a
+# worktree where checking out or pulling past a commit that tracked edda/ removed the link. It
+# never changes an existing edda or .edda. A hook of the same name the project had before Edda's
+# is kept as <name>.pre-edda, and runs first, with the same arguments and exit status.
 
 status=0
 if [ -x "$0.pre-edda" ]; then

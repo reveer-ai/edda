@@ -268,7 +268,7 @@ test("in a git repository, changes nothing but the record, the block, the ignore
   assert.equal(refs(origin), [originRefs, `refs/heads/edda ${recordTip}`].join("\n").split("\n").sort().join("\n"));
   assert.equal(after.index, before.index);
   assert.equal(after.head, before.head);
-  assert.deepEqual(after.hooks.map(([name]) => name), ["post-checkout"]);
+  assert.deepEqual(after.hooks.map(([name]) => name).sort(), ["post-checkout", "post-merge"]);
   assert.equal(after.exclude, `${before.exclude}/edda\n/.edda\n`);
 });
 

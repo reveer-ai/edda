@@ -27,7 +27,7 @@ In a git repository, the record doesn't go through your code's branches and pull
 - **A copy of the record at `.edda/`** in the checkout you run it in: the branch checked out there with a detached `HEAD`. Each worktree gets its own copy, inside it, so agents there can read and write the record with their tools' default settings.
 - **`edda`, a link to `.edda/`**, so the record is at `edda/` wherever you look. Checking out your code's history never touches `.edda/`.
 - **`/edda` and `/.edda` in `.gitignore`** and in `.git/info/exclude`, so your code's branches never track the record, including branches from before you ran init. A root `.ignore` with `!/edda` lets `rg --follow` search the record through the link.
-- **A `post-checkout` hook** that gives each new worktree you create with `git worktree add` its own copy and link, and puts the link back if a checkout removed it. It goes wherever `core.hooksPath` points, and a `post-checkout` hook you already have is kept and still runs.
+- **`post-checkout` and `post-merge` hooks** that give each new worktree you create with `git worktree add` its own copy and link, and put the link back if a checkout, merge or pull removed it. They go wherever `core.hooksPath` points, and hooks of the same names you already have are kept and still run.
 
 Commit the changes to `.gitignore`, `.ignore` and `AGENTS.md`/`CLAUDE.md` as usual. Nothing else is committed to your code's branches.
 
@@ -46,7 +46,7 @@ Outside git, init puts the record in a plain `edda/` directory in the current di
 - **Removing a worktree deletes unsaved changes to its copy**, without a warning, even with a plain `git worktree remove`: git ignores `.edda`, so it doesn't count as a change. Save before removing a worktree.
 - **Worktrees see each other's changes only once they're saved.** A copy with unsaved changes to a file that changed stays behind until it's saved itself.
 - **Branch protection** that matches every branch needs an exception for `edda`.
-- **Hook managers** such as husky may replace the `post-checkout` hook. Running `edda init` again sets up a worktree.
+- **Hook managers** such as husky may replace the hooks. Running `edda init` again sets up a worktree.
 
 ## Commands
 
