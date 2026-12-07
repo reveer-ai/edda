@@ -72,8 +72,8 @@ Josh replaced the shared checkout at `<main>/.edda` with a copy in each worktree
 
 ## 12. Moving Edda's own record
 
-- [ ] 12.1 After Josh has reviewed the implementation, fold the `edda/ideas.md` entry "Project state outside the code's git flow" into `edda/decisions.md`, and update `edda/status.md` for EDA-10. Verify by reading both against "Each fact lives in one place"
-- [ ] 12.2 Run `node bin/edda.js init` in Josh's main checkout, and verify that the `edda` branch on `origin` has the record's history plus this PR's changes to it, that `.edda/` is a copy of the branch with the same files and `edda` links to it, and that the staged removal and the ignore lines are the only changes to commit to this PR
+- [x] 12.1 After Josh has reviewed the implementation, fold the `edda/ideas.md` entry "Project state outside the code's git flow" into `edda/decisions.md`, and update `edda/status.md` for EDA-10. Verify by reading both against "Each fact lives in one place"
+- [x] 12.2 Run `node bin/edda.js init` in Josh's main checkout, and verify that the `edda` branch on `origin` has the record's history plus this PR's changes to it, that `.edda/` is a copy of the branch with the same files and `edda` links to it, and that the staged removal and the ignore lines are the only changes to commit to this PR
 
 ## Workflow follow-up
 
