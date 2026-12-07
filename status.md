@@ -5,14 +5,14 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
 ## This record
 
 - The record moved onto the `edda` branch on 2026-12-06, in EDA-10's PR (#10, merged 2026-12-07 as `a903b29`): its history on `main` (the EDA-2, EDA-4 and EDA-9 commits) plus EDA-10's own changes, each with a `Code: <sha>` trailer. It was committed on `main` with EDA-9 before that. Save changes to it with `edda save`; a checkout without `.edda/` gets it with `edda init`.
-- **Until a release ships EDA-10, use this repository's own CLI on the record:** `node bin/edda.js save "<what changed>"` and `node bin/edda.js init`. The pointer block says `npx edda-ai save` and `npx edda-ai init`, which run the published 0.2.0: it has no `save` command, and its `init` doesn't know the branch layout and would create a plain `edda/` in a fresh clone. EDA-10 and EDA-11 are merged, so release them next.
+- **Until a release ships EDA-10, use this repository's own CLI on the record:** `node bin/edda.js save "<what changed>"` and `node bin/edda.js init`. The pointer block says `npx edda-ai save` and `npx edda-ai init`, which run the published 0.2.0: it has no `save` command, and its `init` doesn't know the branch layout and would create a plain `edda/` in a fresh clone. EDA-10 and EDA-11 are merged; the release that ships them, 0.3.0 (EDA-12, PR #12), is open for Josh's review.
 - The `Code:` trailers on the record's EDA-10 commits name commits on the PR branch, which the squash merge leaves off `main`. GitHub keeps them reachable through the PR (`refs/pull/10/head`).
 
 ## Releases
 
 - `edda-ai` 0.2.0 is `latest` on npm (published 2026-11-17 by the release workflow, with provenance, `gitHead` `e2ef0ad`). 0.1.0 was published by hand on 2026-11-16 by the npm user `joshtg`.
 - GitHub releases `v0.1.0` and `v0.2.0` (Latest) exist. `v0.2.0` needed a rerun of the `github-release` job, which is what EDA-8 fixed.
-- **The next version bump is EDA-8's real test:** check that its run creates the GitHub release without a rerun. EDA-10 needs that release (see "This record" above).
+- **0.3.0 is in review** (EDA-12, In Progress, PR #12, branch `eda-12-release-030`, opened 2026-12-07): it bumps `package.json` and adds the OpenSpec change `release-0-3-0` (`skip_specs: true`). After Josh approves, archive the change in the PR, then merge. It's EDA-8's real test: check that the `release.yml` run publishes to npm and creates `v0.3.0` without a rerun, then drop the `node bin/edda.js` workaround from "This record" above.
 
 ## Linear
 
