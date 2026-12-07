@@ -62,7 +62,7 @@ Checked 2026-11-16.
 
 - An issue can't have an empty title.
 - `AGENTS.md/CLAUDE.md` in a heading gets auto-linked as a URL; wrap it in backticks.
-- Its GitHub integration moves an issue to Done when a PR linked to it merges (EDA-10, 2026-12-07).
+- Its GitHub integration moved EDA-10 to Done when #10 merged (2026-12-07). It didn't for EDA-11's #11 within a minute of the merge, though the branch had the issue's name, so check, and set it by hand if needed.
 
 ## git and ripgrep
 
