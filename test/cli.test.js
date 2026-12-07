@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { edda, version } from "./helpers.js";
 
-test("no arguments prints usage listing init", () => {
+test("no arguments prints usage listing init and save", () => {
   const { status, stdout } = edda([]);
   assert.equal(status, 0);
   assert.match(stdout, /^Usage: edda <command>/);
-  assert.match(stdout, /\binit\b/);
+  assert.match(stdout, /^  init\b/m);
+  assert.match(stdout, /^  save\b/m);
 });
 
 test("--help and -h print the same usage", () => {

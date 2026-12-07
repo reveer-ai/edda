@@ -8,7 +8,7 @@ Decided 2026-11-16. Edda reaches agents through a pointer block that `edda init`
 
 This supersedes the 2026-11-15 decision that Edda ships mainly as a skill that is the spec for its method, along with the plan to install that skill in `.agents/skills/edda/` and link it from `.claude/skills/` only when `.claude/` exists. The answers that depended on the skill went with it: copying the skill where symlinks fail (Windows), and not supporting tools that read skills from neither directory "for now".
 
-There's a CLI for `edda init`, which sets Edda up in a repository. Nothing more goes into the CLI until there's a need for it (2026-11-15). In particular, moving a 0.1.0 `edda/README.md` into `index.md` isn't init's job, because init never deletes or moves a file the project owns; a later `edda update` or migration command could do it (2026-11-16, deferred: "disregard for now").
+There's a CLI for `edda init`, which sets Edda up in a repository. Nothing more goes into the CLI until there's a need for it (2026-11-15). In particular, moving a 0.1.0 `edda/README.md` into `index.md` isn't init's job, because init never deletes or moves a file the project owns; a later `edda update` or migration command could do it (2026-11-16, deferred: "disregard for now"). One exception, decided 2026-11-29 for EDA-10: in a git repository, init moves a tracked `edda/` onto the record's own branch, without asking (see "Where the record's history lives" below).
 
 ## What Edda gives a project: a blank index, and no principles
 
@@ -19,6 +19,14 @@ Decided 2026-11-16. The seeded `edda/index.md` holds only a comment saying that 
 Decided 2026-11-15. A project's record lives entirely in a top-level `edda/` directory, so Edda doesn't scatter files around the repository. Josh had used the name `record/` before; it was dropped because it's more likely to clash with a directory a project already has.
 
 The entry file has been `index.md` since 2026-11-16, when it replaced `README.md` (chosen "for now" on 2026-11-15). It's an index for agents, everything Edda adds gets indexed there so it can grow, and the pointer block imports it. `AGENTS.md` was considered for the entry file and rejected: a nested `AGENTS.md` reads as instructions for that directory, and would only load when an agent works inside `edda/`.
+
+## Where the record's history lives: its own branch in git
+
+Decided 2026-11-30, for EDA-10 (not yet built). In a git repository, `edda init` always keeps the record on a branch of its own, `edda`, committed and pushed directly, with no PR. The branch is checked out at `.edda/` with a link at `edda` (2026-12-04): a checkout at `edda/` itself got overwritten whenever old history was checked out, and one in `.git/` would be read-only to Codex (details in the design of the OpenSpec change `keep-record-on-own-branch`). Outside git, it tracks the record with the project, as before. There's no flag to choose. The reason is that the record shouldn't need a PR for each change, and changes on an unmerged branch are invisible to everyone else. Edda still doesn't require git: its contract is a directory at `edda/`, and git only decides where that directory's history lives. Josh first agreed to an opt-in `--branch` flag (2026-11-29), and dropped it the next day.
+
+On 2026-12-05 Josh chose to give each worktree its own copy of the record (a detached checkout of `edda` at `<worktree>/.edda`, linked from `edda`) over sharing the main checkout's. With a shared copy, a linked worktree's `edda` resolves outside it, so Claude Code won't load `@edda/index.md` there without an approval, and Codex can't write it without per-worktree configuration (tested; see [facts.md](facts.md)). The cost is that worktrees see each other's changes only after `edda save`, and that removing a worktree deletes its unsaved record edits. So agents save right away: they run `edda save` as soon as they change the record (Josh, 2026-12-06). `edda save` is a CLI command, not a skill. A skill can come later if agents need help resolving the conflicts it stops on.
+
+Since there's only one layout in git, init moves a record that's still tracked with the code onto the branch without asking, and deletes the old directory (2026-11-30). That's the one case where init moves files the project owns. In git, init also works from the repository's root rather than the current directory, so the record is always at the root's `edda` (2026-11-30; deferred on 2026-11-15 until there was a need).
 
 ## Two kinds of files: seeded and installed
 
@@ -32,7 +40,7 @@ The name `seed/` was chosen over `starter/` (which reads like a starter kit) and
 
 Decided 2026-11-15. `edda init` adds a pointer block to whichever of `AGENTS.md` and `CLAUDE.md` the checkout already has. Josh first asked for an always-loaded skill instead of editing those files, since every project has its own `AGENTS.md`; no tool supports that (see [facts.md](facts.md)). Two other ways in were rejected because both work only in Claude Code: a file in `.claude/rules/` (which loads at launch) and a `SessionStart` hook (which needs `.claude/settings.json` or a plugin).
 
-Josh settled the block's wording on 2026-11-16, over several rounds; his taste in that wording is in [conventions.md](conventions.md). The wording is in `bin/edda.js`, and how init places the block is in the archived OpenSpec change `point-agents-at-record`.
+Josh settled the block's wording on 2026-11-16, over several rounds; his taste in that wording is in [conventions.md](conventions.md). On 2026-12-04, for EDA-10, he added that if `edda/index.md` is missing, the agent runs `npx edda-ai init` to bring the record into the checkout first, folded into the "Start by reading" sentence rather than a paragraph of its own. On 2026-12-06 he chose the sentence telling agents to save, folded into the same paragraph: "Save each change to it as you make it, with `npx edda-ai save "<what changed>"`." He picked it over a line of its own and over one that gave the reason (unsaved changes are lost when a worktree is removed). The wording is in `lib/init.js` (in `bin/edda.js` before EDA-10), and how init places the block is in the archived OpenSpec change `point-agents-at-record`.
 
 ## The package: `edda-ai` on npm
 

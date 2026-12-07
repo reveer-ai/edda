@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
-import { edda, seed, tempDir } from "./helpers.js";
+import { edda, git, refs, repo, repoState, seed, tempDir } from "./helpers.js";
 
 const begin = "<!-- edda:begin";
 const end = "<!-- edda:end -->";
@@ -76,11 +76,35 @@ test("leaves an existing index unchanged when run again", () => {
 
 // The pointer block
 
-test("the block names the index and imports it", () => {
+test("the block names the index, imports it, and says how to set the record up when it's missing", () => {
   assert.ok(block.startsWith(`${begin} -->\n`));
   assert.ok(block.endsWith(`\n${end}\n`));
   assert.match(block, /Start by reading `edda\/index\.md`/);
   assert.match(block, /^@edda\/index\.md$/m);
+  assert.match(block, /`npx edda-ai init`/);
+});
+
+test("the block tells agents to save the record right away", () => {
+  assert.match(block, /`npx edda-ai save/);
+});
+
+// The block 0.2.0 installed, before it named `npx edda-ai init`.
+const block020 = `<!-- edda:begin -->
+## The project record: \`edda/\`
+
+\`edda/\` is this project's memory: a complete record of everything it has established that the work itself doesn't show, and the source of truth. It's persistent context that outlives every session, so an agent starting fresh, with only the work and this record, can carry on as if it had been here all along. You keep it that way. Take pride in it: it should hold everything true that matters, and nothing else.
+
+**Start by reading \`edda/index.md\`.** It indexes the record. Read what your task needs before you act, and work from what's recorded.
+
+@edda/index.md
+<!-- edda:end -->
+`;
+
+test("replaces the block an earlier version installed, in place", () => {
+  const cwd = setup({ "AGENTS.md": `# Agents\n\n${block020}\n## Ours\n` });
+  const { stdout } = edda(["init"], cwd);
+  assert.match(stdout, /Updated the pointer to the record in AGENTS\.md/);
+  assert.equal(read(cwd, "AGENTS.md"), `# Agents\n\n${block}\n## Ours\n`);
 });
 
 test("appends the block to both AGENTS.md and CLAUDE.md", () => {
@@ -210,6 +234,42 @@ test("changes nothing but the index and the block", () => {
     "AGENTS.md": `# Agents\n\n${block}`,
     "edda/index.md": seed,
   });
+});
+
+test("in a git repository, fails without changes when edda is a file", () => {
+  const { cwd } = repo({ files: { edda: "not a directory\n", "AGENTS.md": "# Agents\n" } });
+  const before = repoState(cwd);
+  const { status, stderr } = edda(["init"], cwd);
+  assert.notEqual(status, 0);
+  assert.match(stderr, /^edda: .*isn't a directory/);
+  assert.deepEqual(repoState(cwd), before);
+});
+
+test("in a git repository, changes nothing but the record, the block, the ignore lines and the hook", () => {
+  const { cwd, origin } = repo({
+    files: { "AGENTS.md": "# Agents\n", "src/index.js": "code\n", ".claude/settings.json": "{}\n" },
+  });
+  const before = repoState(cwd);
+  const originRefs = refs(origin);
+  edda(["init"], cwd);
+  const after = repoState(cwd);
+  const recordTip = git(cwd, ["rev-parse", "refs/heads/edda"]);
+  assert.deepEqual(after.files, {
+    ...before.files,
+    "AGENTS.md": `# Agents\n\n${block}`,
+    ".gitignore": "/edda\n/.edda\n",
+    ".ignore": "!/edda\n",
+    edda: "-> .edda",
+    ".edda/": null,
+    ".edda/.git": read(cwd, ".edda/.git"),
+    ".edda/index.md": seed,
+  });
+  assert.equal(after.refs, [before.refs, `refs/heads/edda ${recordTip}`, `refs/remotes/origin/edda ${recordTip}`].join("\n").split("\n").sort().join("\n"));
+  assert.equal(refs(origin), [originRefs, `refs/heads/edda ${recordTip}`].join("\n").split("\n").sort().join("\n"));
+  assert.equal(after.index, before.index);
+  assert.equal(after.head, before.head);
+  assert.deepEqual(after.hooks.map(([name]) => name), ["post-checkout"]);
+  assert.equal(after.exclude, `${before.exclude}/edda\n/.edda\n`);
 });
 
 test("a second run changes nothing", () => {
