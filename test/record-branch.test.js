@@ -501,16 +501,60 @@ test("the hook goes where core.hooksPath points", { skip: linkSkip }, () => {
   assertCopy(cwd, feature);
 });
 
-test("running init again leaves exactly one chained hook", () => {
+test("running init again leaves exactly one chained hook of each name", () => {
   const { cwd } = repo({ origin: "none" });
   const hooks = join(cwd, ".git", "hooks");
-  writeFileSync(join(hooks, "post-checkout"), "#!/bin/sh\nexit 0\n");
-  chmodSync(join(hooks, "post-checkout"), 0o755);
+  for (const name of ["post-checkout", "post-merge"]) {
+    writeFileSync(join(hooks, name), `#!/bin/sh\n# ${name}\nexit 0\n`);
+    chmodSync(join(hooks, name), 0o755);
+  }
   init(cwd);
   init(cwd);
-  assert.deepEqual(readdirSync(hooks).filter((name) => name.startsWith("post-checkout")).sort(), ["post-checkout", "post-checkout.pre-edda"]);
-  assert.equal(read(cwd, ".git/hooks/post-checkout.pre-edda"), "#!/bin/sh\nexit 0\n");
-  assert.match(read(cwd, ".git/hooks/post-checkout"), /edda-ai post-checkout hook/);
+  for (const name of ["post-checkout", "post-merge"]) {
+    assert.deepEqual(readdirSync(hooks).filter((file) => file.startsWith(name)).sort(), [name, `${name}.pre-edda`]);
+    assert.equal(read(cwd, `.git/hooks/${name}.pre-edda`), `#!/bin/sh\n# ${name}\nexit 0\n`);
+    assert.match(read(cwd, `.git/hooks/${name}`), /^# edda-ai hook\./m);
+  }
+});
+
+test("a post-merge hook the project had keeps running on a pull, with the same arguments", () => {
+  const { cwd, origin } = repo();
+  const log = join(tempDir(), "log");
+  const hook = join(cwd, ".git", "hooks", "post-merge");
+  writeFileSync(hook, `#!/bin/sh\necho "post-merge $@" >> "${log}"\n`);
+  chmodSync(hook, 0o755);
+  init(cwd);
+  const other = clone(origin);
+  commit(other, "More code", { "more.js": "more\n" });
+  git(other, ["push", "-q", "origin", "main"]);
+  git(cwd, ["pull", "-q", "--no-rebase", "origin", "main"]);
+  assert.equal(readFileSync(log, "utf8"), "post-merge 0\n");
+  assert.ok(existsSync(join(cwd, ".git", "hooks", "post-merge.pre-edda")));
+});
+
+test("a hook from EDA-10's first version is updated in place, not chained", () => {
+  const { cwd } = repo({ origin: "none" });
+  const hook = join(cwd, ".git", "hooks", "post-checkout");
+  writeFileSync(hook, "#!/bin/sh\n# edda-ai post-checkout hook. edda init rewrites this file on every run, so don't edit it.\nexit 0\n");
+  chmodSync(hook, 0o755);
+  init(cwd);
+  assert.match(read(cwd, ".git/hooks/post-checkout"), /^# edda-ai hook\./m);
+  assert.equal(existsSync(join(cwd, ".git", "hooks", "post-checkout.pre-edda")), false);
+});
+
+test("pulling past the commit that moved the record puts the link back", { skip: linkSkip }, () => {
+  const { cwd } = repo();
+  commit(cwd, "Add the record", { "edda/index.md": "# Old\n" });
+  git(cwd, ["push", "-q", "origin", "main"]);
+  git(cwd, ["branch", "old"]);
+  init(cwd);
+  commit(cwd, "Move the record to its own branch");
+  git(cwd, ["push", "-q", "origin", "main"]);
+  git(cwd, ["checkout", "-q", "old"]);
+  assert.ok(lstatSync(join(cwd, "edda")).isDirectory(), "the old branch has its own edda/");
+  git(cwd, ["pull", "-q", "--no-rebase", "origin", "main"]);
+  assertCopy(cwd);
+  assert.equal(read(cwd, "edda/index.md"), "# Old\n");
 });
 
 test("checking out history from before the move leaves the record alone, and the link comes back", () => {
