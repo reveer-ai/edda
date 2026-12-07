@@ -28,12 +28,13 @@ How work is done on Edda. Josh Gillette is the maintainer; these are his rules, 
 ## OpenSpec
 
 - Changes are developed with OpenSpec 2.0.0. Its skills live in `.agents/skills/`, linked from `.claude/skills/`. Run it with `npx @fission-ai/openspec@2.0.0`, because Homebrew's `openspec` is older.
-- The order is: implement, open the PR with the change still active, Josh reviews, then archive the change (`openspec archive <change>`) in the same PR right before it's merged (Josh, 2026-11-20). That way the change and its archived specs land in one commit on `main`. The archive for EDA-2 was first opened as a separate PR (#4) and was folded back into EDA-2's commit on 2026-11-15.
+- The order is: implement, open the PR with the change still active, Josh reviews, then archive the change (`openspec archive <change>`) in the same PR right before it's merged (Josh, 2026-11-20). That way the change and its archived specs land in one commit on `main`. When the change touches what ships in the package, the same archive commit bumps `package.json`'s version, so the merge both archives and releases it (see "Releases" below). The archive for EDA-2 was first opened as a separate PR (#4) and was folded back into EDA-2's commit on 2026-11-15.
 
 ## Releases
 
 Since EDA-5 (2026-11-17). How they work is in the archived OpenSpec change `automate-npm-release`.
-- `main` is the release branch. A release is a PR that bumps `package.json`'s version; merging it publishes that version to npm. A merge without a bump publishes nothing.
+- `main` is the release branch. Merging a PR that bumps `package.json`'s version publishes that version to npm. A merge without a bump publishes nothing.
+- **A change is released in the same merge that archives it**, not in a separate release PR: the archive commit also bumps the version (Josh, 2026-12-07). EDA-10 and EDA-11 were merged without a bump, and an agent opened a release PR for them (EDA-12, #12). Josh rejected it and had the bump folded into EDA-11's squash commit on `main` instead, by rewriting history.
 - Versions must go up, and prereleases aren't supported. The release workflow fails rather than move `latest` backwards.
 - npm's trusted publisher for `edda-ai` (labeled "Release" on npmjs.com) is owner `reveer-ai`, repository `edda`, workflow `release.yml`, environment `npm`. It can't be edited, only deleted and recreated, so renaming the workflow file or the environment breaks publishing until it's recreated. The GitHub environment `npm` allows deployments only from `main`.
 - The GitHub release is a tag plus a release page with generated notes, linking an npm version to its commit. Nobody installs from it. Every version on npm has one; `v0.1.0` was backfilled at `f66cce5` on 2026-11-17.

@@ -5,24 +5,25 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
 ## This record
 
 - The record moved onto the `edda` branch on 2026-12-06, in EDA-10's PR (#10, merged 2026-12-07 as `a903b29`): its history on `main` (the EDA-2, EDA-4 and EDA-9 commits) plus EDA-10's own changes, each with a `Code: <sha>` trailer. It was committed on `main` with EDA-9 before that. Save changes to it with `edda save`; a checkout without `.edda/` gets it with `edda init`.
-- **Until a release ships EDA-10, use this repository's own CLI on the record:** `node bin/edda.js save "<what changed>"` and `node bin/edda.js init`. The pointer block says `npx edda-ai save` and `npx edda-ai init`, which run the published 0.2.0: it has no `save` command, and its `init` doesn't know the branch layout and would create a plain `edda/` in a fresh clone. EDA-10 and EDA-11 are merged; the release that ships them, 0.3.0 (EDA-12, PR #12), is open for Josh's review.
+- 0.3.0 ships EDA-10 and EDA-11, so `npx edda-ai save` and `npx edda-ai init` work on the record. Except in Josh's checkout: a global `edda-ai` 0.2.0 install (`/opt/homebrew/bin/edda`) makes `npx edda-ai` there run 0.2.0, even as `npx edda-ai@0.3.0` (seen 2026-12-07; outside the repo npx gets 0.3.0). Until Josh updates or removes it, use `node bin/edda.js save` and `node bin/edda.js init` there.
 - The `Code:` trailers on the record's EDA-10 commits name commits on the PR branch, which the squash merge leaves off `main`. GitHub keeps them reachable through the PR (`refs/pull/10/head`).
 
 ## Releases
 
-- `edda-ai` 0.2.0 is `latest` on npm (published 2026-11-17 by the release workflow, with provenance, `gitHead` `e2ef0ad`). 0.1.0 was published by hand on 2026-11-16 by the npm user `joshtg`.
-- GitHub releases `v0.1.0` and `v0.2.0` (Latest) exist. `v0.2.0` needed a rerun of the `github-release` job, which is what EDA-8 fixed.
-- **0.3.0 is in review** (EDA-12, In Progress, PR #12, branch `eda-12-release-030`, opened 2026-12-07): it bumps `package.json` and adds the OpenSpec change `release-0-3-0` (`skip_specs: true`). After Josh approves, archive the change in the PR, then merge. It's EDA-8's real test: check that the `release.yml` run publishes to npm and creates `v0.3.0` without a rerun, then drop the `node bin/edda.js` workaround from "This record" above.
+- 0.2.0 was published 2026-11-17 by the release workflow, with provenance (`gitHead` `e2ef0ad`). 0.1.0 was published by hand on 2026-11-16 by the npm user `joshtg`.
+- GitHub releases `v0.1.0` and `v0.2.0` exist too. `v0.2.0` needed a rerun of the `github-release` job, which is what EDA-8 fixed.
+- `edda-ai` 0.3.0 is `latest` on npm (published 2026-12-07, `gitHead` `70ace10`), with GitHub release `v0.3.0` (Latest). Its run created the release without a rerun, so EDA-8's fix works.
+- On 2026-12-07 `main` was rewritten at Josh's request to fold the 0.3.0 bump into EDA-11's squash commit: `883c3ad` became `70ace10`, same tree plus the bump, same author and dates, with one added sentence in the message. GitHub's signature on the old squash commit didn't carry over. PR #12 (EDA-12, the separate release PR) was closed unmerged; EDA-12 is Done. The record's commit "Record that EDA-11 merged" (`04cb0c0`) has the trailer `Code: 883c3ad`, which is no longer on `main`; it means `70ace10`. Other clones of `main` at `883c3ad` need `git reset --hard origin/main`.
 
 ## Linear
 
-- Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-11 (relink the record after a pull, #11) is Done. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
+- Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-11 (relink the record after a pull, #11) and EDA-12 (release 0.3.0) are Done. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
 - On 2026-11-16 the original EDA-4 (write the skill), EDA-5 (install the skill) and EDA-6 (add the pointer) were merged into EDA-4, and EDA-5 was later reused for release automation.
 - **Stale in Linear** (Josh's to fix or leave): the Edda v1 project's summary and description still describe the skill as the spec and the record as `edda/README.md`, and the milestone "1.0.0: the Edda skill" (holding EDA-4, EDA-5 and EDA-6) describes the dropped skill plan.
 
 ## Loose ends
 
-- Pulling the commit that moved the record off `main` left this checkout with no `edda` link on 2026-12-07. EDA-11 (#11, merged as `883c3ad`) fixed it by installing Edda's hook as `post-merge` too. It only helps checkouts where init has run; one that never did relies on the pointer block's fallback.
+- Pulling the commit that moved the record off `main` left this checkout with no `edda` link on 2026-12-07. EDA-11 (#11, merged as `883c3ad`, now `70ace10`) fixed it by installing Edda's hook as `post-merge` too. It only helps checkouts where init has run; one that never did relies on the pointer block's fallback.
 - `stash@{0}` in Josh's checkout ("EDA-4 first attempt", commit `6e48877`) holds the abandoned first attempt at EDA-4: a `SKILL.md` draft with reading, writing, tending and asking sections, init code that installs the skill and links it from `.claude/skills/`, and a test preload that makes `symlinkSync` fail. It may be raw material for the later skills. Keep or drop it: Josh's call.
 - The merged PR branches `eda-4-…`, `eda-5-…` and `eda-8-…` are still on GitHub and local. Whether to delete them is Josh's call.
 - Josh's own follow-ups on settings, from the EDA-5 design:
