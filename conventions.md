@@ -5,7 +5,7 @@ How work is done on Edda. Josh Gillette is the maintainer; these are his rules, 
 ## Working with Josh
 
 - **Josh decides; the agent proposes.** When Josh says "I'll lead", propose and wait; don't build ahead of him. On 2026-11-16 the first attempt at EDA-4 ran ahead (it wrote a skill, picked its own design and asked to archive), and Josh had it all thrown out and restarted.
-- **Hand work to Josh for review before anything else.** When implementation is done, end by listing what needs his review: content you drafted, and any call you made without asking. Don't offer to archive, commit or open a PR until he has reviewed it. Commit and PR come after his approval, often as separate steps ("Looks good", then "Yes, open the PR"). Set on 2026-11-16, after an agent offered "Archive and open PR" before Josh had seen anything.
+- **Open a PR as soon as work is delivered, and hand it to Josh for review there.** When implementation is done, commit it, push the branch and open the PR, with the change still active, without asking first ("Yes, always open a PR following a delivery", 2026-12-07). Then end by listing what needs his review: content you drafted, and any call you made without asking. Don't archive or merge until he has reviewed it. This replaces the rule from 2026-11-16 that committing and opening the PR waited for his approval; that rule came from an agent offering "Archive and open PR" before Josh had seen anything.
 - **Merge only when Josh explicitly says so, for that PR.** Approval of one PR doesn't carry over to the next (2026-11-15, after merges happened on a looser go-ahead). He may also merge it himself.
 - **`main` changes only through merged PRs.** Rewriting `main`'s history is fine only when Josh asks for it ("Please fix with history rewrite", 2026-11-20). Keep the tree exactly as it was, change only what he asked for, and push with `--force-with-lease` pinned to the old SHA. On 2026-11-15, three force-pushes to `main` outside PRs (each approved in chat) prompted this rule.
 - **Ask before rerunning or repairing anything outside the repository**, such as a failed release job.
@@ -28,7 +28,7 @@ How work is done on Edda. Josh Gillette is the maintainer; these are his rules, 
 ## OpenSpec
 
 - Changes are developed with OpenSpec 2.0.0. Its skills live in `.agents/skills/`, linked from `.claude/skills/`. Run it with `npx @fission-ai/openspec@2.0.0`, because Homebrew's `openspec` is older.
-- The order is: implement, Josh reviews, open the PR with the change still active, then archive the change (`openspec archive <change>`) in the same PR right before it's merged (Josh, 2026-11-20). That way the change and its archived specs land in one commit on `main`. The archive for EDA-2 was first opened as a separate PR (#4) and was folded back into EDA-2's commit on 2026-11-15.
+- The order is: implement, open the PR with the change still active, Josh reviews, then archive the change (`openspec archive <change>`) in the same PR right before it's merged (Josh, 2026-11-20). That way the change and its archived specs land in one commit on `main`. The archive for EDA-2 was first opened as a separate PR (#4) and was folded back into EDA-2's commit on 2026-11-15.
 
 ## Releases
 
