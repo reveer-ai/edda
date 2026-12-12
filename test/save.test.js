@@ -1,6 +1,6 @@
 // `edda save`: committing and publishing the record's changes.
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { clone, commit, edda, git, repo, repoState, snapshot, tempDir } from "./helpers.js";
@@ -9,7 +9,7 @@ const ok = (result) => {
   assert.equal(result.status, 0, result.stderr);
   return result;
 };
-const record = (cwd) => join(cwd, "edda");
+const record = (cwd) => join(cwd, ".edda");
 const tip = (cwd) => git(cwd, ["rev-parse", "refs/heads/edda"]);
 const message = (cwd, rev = "refs/heads/edda") => git(cwd, ["show", "-s", "--format=%B", rev]);
 
@@ -60,7 +60,7 @@ test("the commit names the commit checked out where save ran", () => {
   const linked = join(tempDir(), "linked");
   git(cwd, ["worktree", "add", "-q", linked, "-b", "feature"]);
   const code = commit(linked, "Work on a feature", { "feature.js": "f\n" });
-  writeFileSync(join(linked, "edda", "index.md"), "# Edited\n");
+  writeFileSync(join(record(linked), "index.md"), "# Edited\n");
   ok(edda(["save", "From the feature"], linked));
   assert.equal(message(cwd), `From the feature\n\nCode: ${code}`);
 });
@@ -144,7 +144,7 @@ test("save works from a subdirectory of a linked worktree", () => {
   const linked = join(tempDir(), "linked");
   git(cwd, ["worktree", "add", "-q", linked, "-b", "feature"]);
   mkdirSync(join(linked, "src"));
-  writeFileSync(join(linked, "edda", "index.md"), "# Edited\n");
+  writeFileSync(join(record(linked), "index.md"), "# Edited\n");
   ok(edda(["save", "From a subdirectory"], join(linked, "src")));
   assert.equal(git(origin, ["log", "-1", "--format=%s", "refs/heads/edda"]), "From a subdirectory");
 });
@@ -152,7 +152,7 @@ test("save works from a subdirectory of a linked worktree", () => {
 test("outside git, save says there's nothing to save, succeeds, and changes nothing", () => {
   const cwd = tempDir();
   ok(edda(["init"], cwd));
-  writeFileSync(join(cwd, "edda", "index.md"), "# Edited\n");
+  writeFileSync(join(record(cwd), "index.md"), "# Edited\n");
   const before = snapshot(cwd);
   const { stdout } = ok(edda(["save"], cwd));
   assert.match(stdout, /isn't kept in git here, so there's nothing to save/);
@@ -167,10 +167,10 @@ test("before init has run, save fails, says to run edda init, and changes nothin
   assert.notEqual(status, 0);
   assert.match(stderr, /^edda: .*run edda init/);
   assert.deepEqual(repoState(cwd), before);
-  assert.equal(existsSync(join(cwd, "edda")), false);
+  assert.equal(existsSync(record(cwd)), false);
 });
 
-test("save works when run inside the record's copy, through the link", () => {
+test("save works when run inside the record's copy", () => {
   const { cwd, origin } = setUp();
   writeFileSync(join(record(cwd), "index.md"), "# Edited\n");
   ok(edda(["save", "From inside"], record(cwd)));
@@ -249,4 +249,23 @@ test("after a failed push, the local branch keeps the commit and the next save p
   git(cwd, ["remote", "set-url", "origin", origin]);
   ok(edda(["save"], cwd));
   assert.equal(git(origin, ["log", "-1", "--format=%s", "refs/heads/edda"]), "Offline");
+});
+
+// The link earlier versions made
+
+test("with the link an earlier version made, save saves, says to run edda init, and leaves the link", { skip: process.platform === "win32" }, () => {
+  const { cwd, origin } = setUp();
+  symlinkSync(".edda", join(cwd, "edda"));
+  writeFileSync(join(record(cwd), "index.md"), "# Edited\n");
+  const { stdout } = ok(edda(["save", "With the old link"], cwd));
+  assert.equal(git(origin, ["log", "-1", "--format=%s", "refs/heads/edda"]), "With the old link");
+  assert.match(stdout, /earlier version of Edda made\. Run edda init to remove it/);
+  assert.ok(lstatSync(join(cwd, "edda")).isSymbolicLink());
+});
+
+test("without the old link, save doesn't mention edda init", () => {
+  const { cwd } = setUp();
+  writeFileSync(join(record(cwd), "index.md"), "# Edited\n");
+  const { stdout } = ok(edda(["save"], cwd));
+  assert.doesNotMatch(stdout, /edda init/);
 });
