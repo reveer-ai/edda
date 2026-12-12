@@ -1,6 +1,6 @@
 # Status
 
-Where things stand, as of 2026-12-07. Update this as things change; Linear, git and npm are the primary sources for anything they show.
+Where things stand, as of 2026-12-12. Update this as things change; Linear, git and npm are the primary sources for anything they show.
 
 ## This record
 
@@ -12,12 +12,12 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
 
 - 0.2.0 was published 2026-11-17 by the release workflow, with provenance (`gitHead` `e2ef0ad`). 0.1.0 was published by hand on 2026-11-16 by the npm user `joshtg`.
 - GitHub releases `v0.1.0` and `v0.2.0` exist too. `v0.2.0` needed a rerun of the `github-release` job, which is what EDA-8 fixed.
-- `edda-ai` 0.3.0 is `latest` on npm (published 2026-12-07, `gitHead` `70ace10`), with GitHub release `v0.3.0` (Latest). Its run created the release without a rerun, so EDA-8's fix works.
+- `edda-ai` 0.4.0 is `latest` on npm (published 2026-12-12 by the release workflow, `gitHead` `013e33c`), with GitHub release `v0.4.0`. 0.3.0 was published 2026-12-07 (`gitHead` `70ace10`), with GitHub release `v0.3.0`. Its run created the release without a rerun, so EDA-8's fix works.
 - On 2026-12-07 `main` was rewritten at Josh's request to fold the 0.3.0 bump into EDA-11's squash commit: `883c3ad` became `70ace10`, same tree plus the bump, same author and dates, with one added sentence in the message. GitHub's signature on the old squash commit didn't carry over. PR #12 (EDA-12, the separate release PR) was closed unmerged; EDA-12 is Done. The record's commit "Record that EDA-11 merged" (`04cb0c0`) has the trailer `Code: 883c3ad`, which is no longer on `main`; it means `70ace10`. Other clones of `main` at `883c3ad` need `git reset --hard origin/main`.
 
 ## Linear
 
-- EDA-13 (keep the record only at `.edda/`) is In Progress: Josh approved PR #13 on 2026-12-12. The change is archived as `2026-12-12-keep-record-at-dot-edda` and `package.json` is bumped to 0.4.0 on the PR branch, so merging it releases 0.4.0. Waiting for Josh to say to merge. After the merge, each checkout on this machine needs `edda init` from 0.4.0 to drop its link.
+- EDA-13 (keep the record only at `.edda/`) is Done: PR #13 was archived and bumped in its last commit, and merged 2026-12-12 as `013e33c`. Linear's GitHub integration moved it to Done. EDA-14 (`edda save` can't push when origin is a relative path) is in Backlog.
 - Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-11 (relink the record after a pull, #11) and EDA-12 (release 0.3.0) are Done. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
 - On 2026-11-16 the original EDA-4 (write the skill), EDA-5 (install the skill) and EDA-6 (add the pointer) were merged into EDA-4, and EDA-5 was later reused for release automation.
 - **Stale in Linear** (Josh's to fix or leave): the Edda v1 project's summary and description still describe the skill as the spec and the record as `edda/README.md`, and the milestone "1.0.0: the Edda skill" (holding EDA-4, EDA-5 and EDA-6) describes the dropped skill plan.
@@ -31,7 +31,7 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
   - On npm, set "Require two-factor authentication and disallow tokens" for `edda-ai`. Not confirmed done.
   - On GitHub, add a ruleset on `main` requiring a PR and passing `test.yml` checks (`test / Node 18` through `Node 26`). There's no branch protection or ruleset on `main` (checked 2026-11-20).
 
-- `edda save` (0.3.0, and still on EDA-13's branch) can't push when `origin` is a relative path such as `../origin.git`: it runs git inside `.edda/`, where the path resolves somewhere else (seen 2026-12-12). Not tracked in Linear yet.
+- After 0.4.0, each of Josh's checkouts and worktrees still has the `edda` link until `npx edda-ai init` runs there; `edda save` says so. This worktree (`.claude/worktrees/bridge-cse_…`) is already migrated.
 
 ## Open questions
 
