@@ -32,6 +32,11 @@ From its docs ([skills](https://code.claude.com/docs/en/skills), [memory](https:
 
 ## Other agent tools
 
+- **Zed doesn't search `.edda/`** (Josh, 2026-12-12; whether VS Code does is unchecked). A reading of Zed's source on `main` that day (`crates/worktree`, `crates/project/src/project_search.rs`; partly summarised, not tested) found:
+  - Zed's ignore rules come from `.gitignore`, `.git/info/exclude` and the global excludes file. There's no sign of `.ignore` or `.rgignore`, so Edda's `!/.edda` line doesn't help in Zed.
+  - The `file_scan_inclusions` setting (default `[".env*"]`) leaves a matching entry marked ignored but also "always included". The project-search walk appears to yield those entries with "include ignored" off. Open buffers of ignored files are still dropped, though, because that check skips `is_always_included`.
+  - VS Code searches with ripgrep, and `search.useIgnoreFiles` is on by default, so it probably honors `.ignore`. Not confirmed.
+
 - **Codex** ([AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md), which now redirects to `learn.chatgpt.com/docs/agent-configuration/agents-md`; checked 2026-11-16): it reads `AGENTS.md` files from the repository root down to the current directory, at most one per directory, up to 32 KiB in total (`project_doc_max_bytes`). The guide doesn't mention imports.
 - **Where tools look for skills** (community guides, not official docs, so unverified): Codex, Gemini CLI and Cursor read `.agents/skills/`; Copilot and OpenCode probably do too. Aider has no skills.
 
