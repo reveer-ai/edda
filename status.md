@@ -17,7 +17,7 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
 
 ## Linear
 
-- EDA-13 (keep the record only at `.edda/`) is In Progress: PR #13 opened 2026-12-12 with the OpenSpec change `keep-record-at-dot-edda` still active, waiting for Josh's review. The calls the agent made without asking are under "Location" in [decisions.md](decisions.md). Archiving it needs its task 4.4 (the `record-branch` spec's Purpose still describes the link) and the version bump.
+- EDA-13 (keep the record only at `.edda/`) is In Progress: Josh approved PR #13 on 2026-12-12. The change is archived as `2026-12-12-keep-record-at-dot-edda` and `package.json` is bumped to 0.4.0 on the PR branch, so merging it releases 0.4.0. Waiting for Josh to say to merge. After the merge, each checkout on this machine needs `edda init` from 0.4.0 to drop its link.
 - Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-11 (relink the record after a pull, #11) and EDA-12 (release 0.3.0) are Done. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
 - On 2026-11-16 the original EDA-4 (write the skill), EDA-5 (install the skill) and EDA-6 (add the pointer) were merged into EDA-4, and EDA-5 was later reused for release automation.
 - **Stale in Linear** (Josh's to fix or leave): the Edda v1 project's summary and description still describe the skill as the spec and the record as `edda/README.md`, and the milestone "1.0.0: the Edda skill" (holding EDA-4, EDA-5 and EDA-6) describes the dropped skill plan.
