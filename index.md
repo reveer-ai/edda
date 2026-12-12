@@ -3,7 +3,7 @@
 Edda keeps a project's record: what the project has established, written down in the repository, so any agent or person who starts fresh gets the full picture.
 
 This is Edda's own record. Edda is built using Edda, so this repository has two things that look alike:
-- **`edda/`** (this directory) is Edda's own record: the project's direction, its decisions and its principles.
+- **`.edda/`** (this directory, the `edda` branch's copy in each checkout) is Edda's own record: the project's direction, its decisions and its principles.
 - **`seed/index.md`** is the blank index `edda init` adds to other projects.
 
 Work is tracked in Linear: the team is "edda" (key EDA), and the project is [Edda v1](https://linear.app/reveer/project/edda-v1-c74dfbbf87b6). What the code does, and the reasons for each change, are in OpenSpec: the specs are in `openspec/specs/`, and each change's proposal and design are in `openspec/changes/`. This record doesn't repeat them.

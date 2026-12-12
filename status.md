@@ -17,7 +17,7 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
 
 ## Linear
 
-- EDA-13 (keep the record only at `.edda/`) is in Backlog, opened 2026-12-12 for research; see "Open questions".
+- EDA-13 (keep the record only at `.edda/`) is In Progress: PR #13 opened 2026-12-12 with the OpenSpec change `keep-record-at-dot-edda` still active, waiting for Josh's review. The calls the agent made without asking are under "Location" in [decisions.md](decisions.md). Archiving it needs its task 4.4 (the `record-branch` spec's Purpose still describes the link) and the version bump.
 - Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-11 (relink the record after a pull, #11) and EDA-12 (release 0.3.0) are Done. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
 - On 2026-11-16 the original EDA-4 (write the skill), EDA-5 (install the skill) and EDA-6 (add the pointer) were merged into EDA-4, and EDA-5 was later reused for release automation.
 - **Stale in Linear** (Josh's to fix or leave): the Edda v1 project's summary and description still describe the skill as the spec and the record as `edda/README.md`, and the milestone "1.0.0: the Edda skill" (holding EDA-4, EDA-5 and EDA-6) describes the dropped skill plan.
@@ -31,6 +31,8 @@ Where things stand, as of 2026-12-07. Update this as things change; Linear, git 
   - On npm, set "Require two-factor authentication and disallow tokens" for `edda-ai`. Not confirmed done.
   - On GitHub, add a ruleset on `main` requiring a PR and passing `test.yml` checks (`test / Node 18` through `Node 26`). There's no branch protection or ruleset on `main` (checked 2026-11-20).
 
+- `edda save` (0.3.0, and still on EDA-13's branch) can't push when `origin` is a relative path such as `../origin.git`: it runs git inside `.edda/`, where the path resolves somewhere else (seen 2026-12-12). Not tracked in Linear yet.
+
 ## Open questions
 
 Not settled. Ask Josh; don't settle them yourself.
@@ -38,8 +40,3 @@ Not settled. Ask Josh; don't settle them yourself.
 - **The principle "Agents keep the record; people decide"** says agents never decide. Josh pointed out on 2026-11-16 that agents make decisions too, and that those should be recorded. One option an agent floated: record who made each decision and why, so a person can tell an agent's call from their own. How to reword it isn't settled.
 - **Where to name who decided.** The record attributes decisions to Josh, and the EDA-5 design does too, but the EDA-8 design doesn't. Which place should say who decided hasn't been confirmed with Josh.
 - **A migration command (`edda update`)** for 0.1.0 records in `edda/README.md`. Deferred on 2026-11-16.
-- **The record only at `.edda/`, with no `edda` link** (EDA-13, Backlog). Josh, 2026-12-12, after upgrading a repository to 0.3.0: "I would prefer if edda worked behind the scenes, and was just .edda", then "let's look into removing this". The research is in [facts.md](facts.md): it works, and fixes default search. It would reverse "Location: one top-level `edda/` directory" in [decisions.md](decisions.md), which isn't decided yet. Questions for Josh if he goes ahead:
-  - Outside git, should the record be a plain `.edda/` too, and should init rename an existing `edda/`? The latter would move files the project owns.
-  - Should init remove the lines it added before (`/edda` in `.gitignore` and `info/exclude`, `!/edda` in `.ignore`), and remove the `edda` link?
-  - Should `post-merge` be dropped? It only relinks after a pull (EDA-11), and nothing a pull does can remove `.edda/`.
-  - Other clones keep 0.3.0's hook, and so the link, until init runs there. The new pointer only tells agents to run init when `.edda/index.md` is missing, so the link may never go away there.
