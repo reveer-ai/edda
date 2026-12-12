@@ -60,7 +60,7 @@ When an `edda` branch already exists locally or on `origin`, `edda init` SHALL c
 - **THEN** init attaches to `origin/edda` rather than creating a branch of its own
 
 ### Requirement: Keeps the code's branches from tracking the record
-In a git repository, `edda init` SHALL add the line `/.edda` to the root `.gitignore`, creating the file if it's missing, and to the repository's shared `info/exclude`, so the record is ignored on every branch and in every worktree, including branches created before the record moved. It SHALL NOT add a line that's already there. It SHALL remove the line `/edda`, which earlier versions added, from `.gitignore`, and from `info/exclude` once no worktree of the repository has the `edda` link earlier versions made.
+In a git repository, `edda init` SHALL add the line `/.edda` to the root `.gitignore`, creating it if needed, and to the shared `info/exclude`, so the record is ignored on every branch and in every worktree, including branches created before the record moved. It SHALL NOT add a line that's already there. It SHALL remove the line `/edda`, which earlier versions added, from `.gitignore`, and from `info/exclude` once no worktree has their `edda` link.
 
 #### Scenario: Ignored everywhere
 - **GIVEN** a git repository where `edda init` has run, and a branch created before it ran, without `/.edda` in its `.gitignore`
@@ -94,7 +94,7 @@ In a git repository, every worktree, the main one included, SHALL get its own co
 - **THEN** the `edda` branch exists, the linked worktree's `.edda/` is a copy of it, and the main worktree's files are unchanged
 
 ### Requirement: Sets up the record in every worktree after a checkout
-In a git repository, `edda init` SHALL install a hook as `post-checkout`, in the hooks directory git uses (respecting `core.hooksPath`). After every checkout in a worktree, when the local `edda` branch exists, the hook SHALL add a copy at `.edda/` if there's none. A `post-checkout` hook the project already has SHALL keep running. The hook SHALL NOT change an existing `.edda`, and SHALL NOT create anything at `edda`. Init SHALL remove the `post-merge` hook earlier versions installed, and put back a project's `post-merge` hook that they kept as `post-merge.pre-edda`.
+In a git repository, `edda init` SHALL install a hook as `post-checkout`, in the hooks directory git uses (respecting `core.hooksPath`). After every checkout in a worktree, when the local `edda` branch exists, the hook SHALL add a copy at `.edda/` if there's none, and SHALL change nothing else. A `post-checkout` hook the project already has SHALL keep running. Init SHALL remove the `post-merge` hook earlier versions installed, putting back a project hook they kept as `post-merge.pre-edda`.
 
 #### Scenario: New worktree
 - **GIVEN** a git repository where `edda init` has run

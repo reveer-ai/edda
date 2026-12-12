@@ -72,7 +72,7 @@ If any step of `edda init` fails, for example because `.edda` already exists as 
 - **THEN** the block names `.edda/index.md` and contains the line `@.edda/index.md`, and doesn't name `edda/` without the dot
 
 ### Requirement: Changes only the record's setup in git
-Inside a git repository, besides what "Changes nothing else" allows, `edda init` SHALL change only: the `edda` branch, locally and on `origin`; the record's copy at `.edda/` and the `edda` link earlier versions made, in the worktree it runs in; the `/edda` and `/.edda` lines in `.gitignore` and `info/exclude`; the `!/edda` and `!/.edda` lines in `.ignore`; its `post-checkout` hook, and the `post-merge` hook earlier versions installed with the project hook they kept beside it; and the staged removal of a record it moves. It SHALL NOT commit on the code's branch.
+Inside a git repository, besides what "Changes nothing else" allows, `edda init` SHALL change only: the `edda` branch, locally and on `origin`; this worktree's copy at `.edda/` and the old `edda` link there; its lines for `edda` and `.edda` in `.gitignore`, `info/exclude` and `.ignore`; its `post-checkout` hook, and the `post-merge` hook earlier versions installed, with the project hook kept beside it; and the staged removal of a record it moves. It SHALL NOT commit on the code's branch.
 
 #### Scenario: Nothing committed on the code's branch
 - **GIVEN** a git repository on `main`

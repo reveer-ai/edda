@@ -21,4 +21,4 @@
 - [x] 4.1 Rewrite the README for `.edda/`: the layout, the commands table, and the limits, dropping "Search tools"
 - [x] 4.2 Run `openspec validate keep-record-at-dot-edda --strict` and `npm test`, and verify that both pass
 - [x] 4.3 Run the new init in Edda's own checkout, and verify that it removes the link, replaces the ignore lines, the hooks and the pointer block, and leaves `.edda/` as it was
-- [ ] 4.4 At archive time, update the `record-branch` spec's Purpose, which still describes the link
+- [x] 4.4 At archive time, update the `record-branch` spec's Purpose, which still describes the link
