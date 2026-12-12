@@ -1,8 +1,8 @@
-// The record on its own branch: creating, attaching, moving and linking it, and keeping the
-// code's branches from tracking it.
+// The record on its own branch: creating, attaching and moving it, removing the links earlier
+// versions made, and keeping the code's branches from tracking it.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { clone, commit, edda, env, git, repo, repoState, seed, snapshot, tempDir, writeFiles } from "./helpers.js";
@@ -22,26 +22,26 @@ const history = (cwd, ref = "refs/heads/edda") => git(cwd, ["log", "--reverse", 
 const files = (cwd, rev) => git(cwd, ["ls-tree", "-r", "--name-only", rev]).split("\n").filter(Boolean);
 
 // Checks that .edda/ in a worktree (the main one by default) is a copy of the record: a worktree
-// of the repository at the edda branch's commit with a detached HEAD, that edda there is the
-// relative link to it, and that no worktree has the edda branch itself checked out.
-function assertCopy(cwd, worktree = cwd) {
+// of the repository at the edda branch's commit with a detached HEAD, that nothing is at edda
+// there, unless `old` says to skip that, and that no worktree has the edda branch itself checked
+// out.
+function assertCopy(cwd, worktree = cwd, { old = true } = {}) {
   const blocks = git(cwd, ["worktree", "list", "--porcelain"]).split("\n\n");
   const entry = blocks.find((block) => block.startsWith(`worktree ${record(worktree)}\n`));
   assert.ok(entry, `${record(worktree)} is a worktree`);
   assert.match(entry, /^detached$/m);
   assert.match(entry, new RegExp(`^HEAD ${git(cwd, ["rev-parse", "refs/heads/edda"])}$`, "m"));
   assert.doesNotMatch(blocks.join("\n\n"), /^branch refs\/heads\/edda$/m, "no worktree has the edda branch checked out");
-  assert.ok(lstatSync(join(worktree, "edda")).isSymbolicLink(), `${worktree}/edda is a link`);
-  assert.equal(readlinkSync(join(worktree, "edda")), ".edda");
+  if (old) assert.equal(lstatSync(join(worktree, "edda"), { throwIfNoEntry: false }), undefined, `nothing is at ${worktree}/edda`);
 }
 
 // Creating the branch
 
-test("in a fresh git repository, .edda/ is a copy of the edda branch, edda links to it, and it holds the seed index", () => {
+test("in a fresh git repository, .edda/ is a copy of the edda branch holding the seed index, and nothing is at edda", () => {
   const { cwd } = repo();
   init(cwd);
   assertCopy(cwd);
-  assert.equal(read(cwd, "edda/index.md"), seed);
+  assert.equal(read(cwd, ".edda/index.md"), seed);
 });
 
 test("a new branch has one commit holding only the seed index, and no history in common with main", () => {
@@ -73,9 +73,9 @@ test("an untracked edda/ becomes the branch's first commit, and its copy holds t
   assert.equal(commits.length, 1);
   assert.deepEqual(files(cwd, commits[0]), ["decisions.md", "index.md"]);
   assertCopy(cwd);
-  assert.equal(read(cwd, "edda/index.md"), "# Our index\n");
-  assert.equal(read(cwd, "edda/decisions.md"), "# Decisions\n");
-  assert.equal(read(cwd, "edda/.DS_Store"), "junk", "an ignored file is kept in the checkout");
+  assert.equal(read(cwd, ".edda/index.md"), "# Our index\n");
+  assert.equal(read(cwd, ".edda/decisions.md"), "# Decisions\n");
+  assert.equal(read(cwd, ".edda/.DS_Store"), "junk", "an ignored file is kept in the checkout");
   assert.equal(existsSync(join(cwd, ".git", "edda-replaced")), false);
 });
 
@@ -83,8 +83,8 @@ test("an untracked edda/ without an index gets the seed index in its first commi
   const { cwd } = repo({ origin: "none" });
   writeFiles(cwd, { "edda/notes.md": "notes\n" });
   init(cwd);
-  assert.deepEqual(files(cwd, "edda"), ["index.md", "notes.md"]);
-  assert.equal(git(cwd, ["-C", "edda", "status", "--porcelain"]), "");
+  assert.deepEqual(files(cwd, "refs/heads/edda"), ["index.md", "notes.md"]);
+  assert.equal(git(cwd, ["-C", ".edda", "status", "--porcelain"]), "");
 });
 
 test("if a step fails after the directory is moved aside, edda/ is put back exactly as it was", () => {
@@ -165,7 +165,7 @@ test("init checks out a copy again when the record's directory was deleted but i
   rmSync(record(cwd), { recursive: true });
   init(cwd);
   assertCopy(cwd);
-  assert.equal(read(cwd, "edda/index.md"), seed);
+  assert.equal(read(cwd, ".edda/index.md"), seed);
 });
 
 test("a record branch without an index gets the seed index in its checkout, uncommitted", () => {
@@ -175,9 +175,9 @@ test("a record branch without an index gets the seed index in its checkout, unco
   git(cwd, ["push", "-q", "origin", `${start}:refs/heads/edda`]);
   const other = clone(origin);
   init(other);
-  assert.equal(read(other, "edda/index.md"), seed);
-  assert.equal(read(other, "edda/notes.md"), "notes\n");
-  assert.equal(git(other, ["-C", "edda", "status", "--porcelain"]), "?? index.md");
+  assert.equal(read(other, ".edda/index.md"), seed);
+  assert.equal(read(other, ".edda/notes.md"), "notes\n");
+  assert.equal(git(other, ["-C", ".edda", "status", "--porcelain"]), "?? index.md");
 });
 
 // Running init again
@@ -299,14 +299,14 @@ test("uncommitted changes to a tracked record go on top as one more commit", () 
   assert.deepEqual(after, before);
 });
 
-test("the old directory's removal is staged, nothing is committed, and edda links to a copy of the branch", () => {
+test("the old directory's removal is staged, nothing is committed, .edda/ is a copy of the branch, and nothing is at edda", () => {
   const { cwd } = trackedRecord();
   const head = git(cwd, ["rev-parse", "HEAD"]);
   init(cwd);
   assert.equal(git(cwd, ["rev-parse", "HEAD"]), head);
   assert.equal(git(cwd, ["diff", "--cached", "--name-status"]), "D\tedda/decisions.md\nD\tedda/index.md");
   assertCopy(cwd);
-  assert.equal(read(cwd, "edda/index.md"), "# Index, edited\n");
+  assert.equal(read(cwd, ".edda/index.md"), "# Index, edited\n");
 });
 
 test("running init again after the move, before the removal is committed, changes nothing", () => {
@@ -370,37 +370,48 @@ test("the record is ignored on a branch from before init, in a linked worktree a
   init(cwd);
   const linked = join(tempDir(), "old");
   git(cwd, ["worktree", "add", "-q", linked, "old"]);
-  assert.ok(lstatSync(join(linked, "edda")).isSymbolicLink());
+  assert.ok(existsSync(record(linked)));
   for (const dir of [cwd, linked]) {
     assert.doesNotMatch(git(dir, ["status", "--porcelain", "--untracked-files=all"]), /edda/, dir);
   }
 });
 
-test("init adds /edda once after a .gitignore's own lines, even without a final newline", () => {
+test("init adds /.edda once after a .gitignore's own lines, even without a final newline", () => {
   const { cwd } = repo({ origin: "none", files: { ".gitignore": "node_modules\n*.log" } });
   init(cwd);
   init(cwd);
-  assert.equal(read(cwd, ".gitignore"), "node_modules\n*.log\n/edda\n/.edda\n");
-  assert.equal(read(cwd, ".ignore"), "!/edda\n");
+  assert.equal(read(cwd, ".gitignore"), "node_modules\n*.log\n/.edda\n");
+  assert.equal(read(cwd, ".ignore"), "!/.edda\n");
   const exclude = read(cwd, ".git/info/exclude").split("\n");
-  for (const line of ["/edda", "/.edda"]) assert.equal(exclude.filter((existing) => existing === line).length, 1, line);
+  assert.equal(exclude.filter((line) => line === "/.edda").length, 1);
+  assert.equal(exclude.filter((line) => line === "/edda").length, 0);
+});
+
+test("init replaces the ignore lines an earlier version added, and keeps the project's own", () => {
+  const { cwd } = repo({ origin: "none", files: { ".gitignore": "node_modules\n/edda\n/.edda\n*.log\n", ".ignore": "!/vendor\n!/edda\n" } });
+  writeFileSync(join(cwd, ".git", "info", "exclude"), "# local\n/edda\n/.edda\n");
+  const { stdout } = init(cwd);
+  assert.match(stdout, /Removed \/edda from \.gitignore/);
+  assert.equal(read(cwd, ".gitignore"), "node_modules\n/.edda\n*.log\n");
+  assert.equal(read(cwd, ".ignore"), "!/vendor\n!/.edda\n");
+  assert.equal(read(cwd, ".git/info/exclude"), "# local\n/.edda\n");
 });
 
 const hasRipgrep = spawnSync("rg", ["--version"]).status === 0;
 
-test("ripgrep with --follow finds the record through the link", { skip: !hasRipgrep && "rg isn't installed" }, () => {
+test("ripgrep finds the record with no options", { skip: !hasRipgrep && "rg isn't installed" }, () => {
   const { cwd } = repo({ origin: "none" });
   init(cwd);
-  writeFileSync(join(cwd, "edda", "index.md"), "xylophonic\n");
-  const result = spawnSync("rg", ["-l", "--follow", "xylophonic"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RIPGREP_CONFIG_PATH: "" } });
-  assert.equal(result.stdout, "edda/index.md\n");
+  writeFileSync(join(cwd, ".edda", "index.md"), "xylophonic\n");
+  const result = spawnSync("rg", ["-l", "xylophonic"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RIPGREP_CONFIG_PATH: "" } });
+  assert.equal(result.stdout, ".edda/index.md\n");
 });
 
 // Linked worktrees
 
 const linkSkip = process.platform === "win32" && "symbolic links need Windows' developer mode";
 
-test("init in a linked worktree gives it its own copy of the record", { skip: linkSkip }, () => {
+test("init in a linked worktree gives it its own copy of the record", () => {
   const { cwd } = repo({ origin: "none" });
   init(cwd);
   const linked = join(tempDir(), "linked");
@@ -410,12 +421,11 @@ test("init in a linked worktree gives it its own copy of the record", { skip: li
   assert.match(stdout, /Checked out a copy of the edda branch at .*linked\/\.edda/);
   assertCopy(cwd, linked);
   assertCopy(cwd);
-  writeFileSync(join(linked, "edda", "through-the-link.md"), "hi\n");
-  assert.equal(read(linked, ".edda/through-the-link.md"), "hi\n");
-  assert.equal(existsSync(join(cwd, ".edda", "through-the-link.md")), false);
+  writeFileSync(join(linked, ".edda", "linked-only.md"), "hi\n");
+  assert.equal(existsSync(join(cwd, ".edda", "linked-only.md")), false);
 });
 
-test("the first run in a linked worktree creates the branch and a copy there, and leaves the main worktree's files alone", { skip: linkSkip }, () => {
+test("the first run in a linked worktree creates the branch and a copy there, and leaves the main worktree's files alone", () => {
   const { cwd } = repo({ origin: "none" });
   const linked = join(tempDir(), "linked");
   git(cwd, ["worktree", "add", "-q", linked, "-b", "feature"]);
@@ -427,27 +437,26 @@ test("the first run in a linked worktree creates the branch and a copy there, an
 
 // The post-checkout hook
 
-test("a new worktree gets its own copy of the record and the link", { skip: linkSkip }, () => {
+test("a new worktree gets its own copy of the record, and nothing at edda", () => {
   const { cwd } = repo({ origin: "none" });
   init(cwd);
   const feature = join(tempDir(), "feature");
   git(cwd, ["worktree", "add", "-q", feature, "-b", "feature"]);
   assertCopy(cwd, feature);
-  assert.equal(realpathSync(join(feature, "edda")), record(feature));
-  assert.equal(read(feature, "edda/index.md"), seed);
+  assert.equal(read(feature, ".edda/index.md"), seed);
 });
 
-test("a copy that was deleted but is still registered comes back on the next checkout", { skip: linkSkip }, () => {
+test("a copy that was deleted but is still registered comes back on the next checkout", () => {
   const { cwd } = repo({ origin: "none" });
   git(cwd, ["branch", "other"]);
   init(cwd);
   rmSync(record(cwd), { recursive: true });
   git(cwd, ["checkout", "-q", "other"]);
   assertCopy(cwd);
-  assert.equal(read(cwd, "edda/index.md"), seed);
+  assert.equal(read(cwd, ".edda/index.md"), seed);
 });
 
-test("without a local edda branch, the hook sets nothing up", { skip: linkSkip }, () => {
+test("without a local edda branch, the hook sets nothing up", () => {
   const { cwd } = repo({ origin: "none" });
   init(cwd);
   git(cwd, ["branch", "-q", "-D", "edda"]);
@@ -482,15 +491,14 @@ test("switching the main worktree to another branch leaves the record and its ch
   const { cwd } = repo({ origin: "none" });
   git(cwd, ["branch", "other"]);
   init(cwd);
-  writeFileSync(join(cwd, "edda", "index.md"), "# Edited\n");
+  writeFileSync(join(cwd, ".edda", "index.md"), "# Edited\n");
   git(cwd, ["checkout", "-q", "other"]);
   assertCopy(cwd);
   assert.equal(read(cwd, ".edda/index.md"), "# Edited\n");
-  assert.equal(read(cwd, "edda/index.md"), "# Edited\n");
-  assert.equal(git(cwd, ["-C", "edda", "status", "--porcelain"]), " M index.md");
+  assert.equal(git(cwd, ["-C", ".edda", "status", "--porcelain"]), " M index.md");
 });
 
-test("the hook goes where core.hooksPath points", { skip: linkSkip }, () => {
+test("the hook goes where core.hooksPath points", () => {
   const { cwd } = repo({ origin: "none" });
   git(cwd, ["config", "core.hooksPath", ".githooks"]);
   init(cwd);
@@ -501,7 +509,7 @@ test("the hook goes where core.hooksPath points", { skip: linkSkip }, () => {
   assertCopy(cwd, feature);
 });
 
-test("running init again leaves exactly one chained hook of each name", () => {
+test("running init again leaves exactly one chained post-checkout hook, and the project's post-merge hook alone", () => {
   const { cwd } = repo({ origin: "none" });
   const hooks = join(cwd, ".git", "hooks");
   for (const name of ["post-checkout", "post-merge"]) {
@@ -510,26 +518,42 @@ test("running init again leaves exactly one chained hook of each name", () => {
   }
   init(cwd);
   init(cwd);
-  for (const name of ["post-checkout", "post-merge"]) {
-    assert.deepEqual(readdirSync(hooks).filter((file) => file.startsWith(name)).sort(), [name, `${name}.pre-edda`]);
-    assert.equal(read(cwd, `.git/hooks/${name}.pre-edda`), `#!/bin/sh\n# ${name}\nexit 0\n`);
-    assert.match(read(cwd, `.git/hooks/${name}`), /^# edda-ai hook\./m);
-  }
+  assert.deepEqual(readdirSync(hooks).filter((file) => file.startsWith("post-checkout")).sort(), ["post-checkout", "post-checkout.pre-edda"]);
+  assert.equal(read(cwd, ".git/hooks/post-checkout.pre-edda"), "#!/bin/sh\n# post-checkout\nexit 0\n");
+  assert.match(read(cwd, ".git/hooks/post-checkout"), /^# edda-ai hook\./m);
+  assert.deepEqual(readdirSync(hooks).filter((file) => file.startsWith("post-merge")), ["post-merge"]);
+  assert.equal(read(cwd, ".git/hooks/post-merge"), "#!/bin/sh\n# post-merge\nexit 0\n");
 });
 
-test("a post-merge hook the project had keeps running on a pull, with the same arguments", () => {
+// The post-merge hook 0.3.0 installed: Edda's script, chaining the project's own hook.
+const oldPostMerge = "#!/bin/sh\n# edda-ai hook. edda init installs this file as post-checkout and post-merge, and rewrites it on\n# every run, so don't edit it.\nexit 0\n";
+
+test("a project's post-merge hook that an earlier version chained is put back, and runs on a pull", () => {
   const { cwd, origin } = repo();
   const log = join(tempDir(), "log");
-  const hook = join(cwd, ".git", "hooks", "post-merge");
-  writeFileSync(hook, `#!/bin/sh\necho "post-merge $@" >> "${log}"\n`);
-  chmodSync(hook, 0o755);
-  init(cwd);
+  const hooks = join(cwd, ".git", "hooks");
+  writeFileSync(join(hooks, "post-merge"), oldPostMerge);
+  writeFileSync(join(hooks, "post-merge.pre-edda"), `#!/bin/sh\necho "post-merge $@" >> "${log}"\n`);
+  for (const name of ["post-merge", "post-merge.pre-edda"]) chmodSync(join(hooks, name), 0o755);
+  const { stdout } = init(cwd);
+  assert.match(stdout, /Put the project's own post-merge hook back/);
+  assert.equal(existsSync(join(hooks, "post-merge.pre-edda")), false);
+  assert.doesNotMatch(read(cwd, ".git/hooks/post-merge"), /edda-ai hook/);
   const other = clone(origin);
   commit(other, "More code", { "more.js": "more\n" });
   git(other, ["push", "-q", "origin", "main"]);
   git(cwd, ["pull", "-q", "--no-rebase", "origin", "main"]);
   assert.equal(readFileSync(log, "utf8"), "post-merge 0\n");
-  assert.ok(existsSync(join(cwd, ".git", "hooks", "post-merge.pre-edda")));
+});
+
+test("Edda's post-merge hook from an earlier version is removed", () => {
+  const { cwd } = repo({ origin: "none" });
+  const hook = join(cwd, ".git", "hooks", "post-merge");
+  writeFileSync(hook, oldPostMerge);
+  chmodSync(hook, 0o755);
+  const { stdout } = init(cwd);
+  assert.match(stdout, /Removed Edda's post-merge hook/);
+  assert.equal(existsSync(hook), false);
 });
 
 test("a hook from EDA-10's first version is updated in place, not chained", () => {
@@ -542,7 +566,7 @@ test("a hook from EDA-10's first version is updated in place, not chained", () =
   assert.equal(existsSync(join(cwd, ".git", "hooks", "post-checkout.pre-edda")), false);
 });
 
-test("pulling past the commit that moved the record puts the link back", { skip: linkSkip }, () => {
+test("pulling past the commit that moved the record removes the old edda/ and leaves the record alone", () => {
   const { cwd } = repo();
   commit(cwd, "Add the record", { "edda/index.md": "# Old\n" });
   git(cwd, ["push", "-q", "origin", "main"]);
@@ -554,15 +578,15 @@ test("pulling past the commit that moved the record puts the link back", { skip:
   assert.ok(lstatSync(join(cwd, "edda")).isDirectory(), "the old branch has its own edda/");
   git(cwd, ["pull", "-q", "--no-rebase", "origin", "main"]);
   assertCopy(cwd);
-  assert.equal(read(cwd, "edda/index.md"), "# Old\n");
+  assert.equal(read(cwd, ".edda/index.md"), "# Old\n");
 });
 
-test("checking out history from before the move leaves the record alone, and the link comes back", () => {
+test("checking out history from before the move leaves the record alone, and its edda/ goes again", () => {
   const { cwd } = repo({ origin: "none" });
   const before = commit(cwd, "Add the record", { "edda/index.md": "# Old\n", "edda/notes.md": "notes\n" });
   init(cwd);
   commit(cwd, "Move the record to its own branch");
-  writeFileSync(join(cwd, "edda", "index.md"), "# Live, uncommitted\n");
+  writeFileSync(join(cwd, ".edda", "index.md"), "# Live, uncommitted\n");
   const live = snapshot(record(cwd));
   git(cwd, ["checkout", "-q", before]);
   assert.equal(read(cwd, "edda/index.md"), "# Old\n", "the old commit gets its own edda/");
@@ -570,7 +594,7 @@ test("checking out history from before the move leaves the record alone, and the
   git(cwd, ["checkout", "-q", "main"]);
   assert.deepEqual(snapshot(record(cwd)), live);
   assertCopy(cwd);
-  assert.equal(read(cwd, "edda/index.md"), "# Live, uncommitted\n");
+  assert.equal(read(cwd, ".edda/index.md"), "# Live, uncommitted\n");
 });
 
 test("init refuses something at .edda that isn't a copy of the record", () => {
@@ -583,4 +607,48 @@ test("init refuses a worktree at .edda that has a branch checked out", () => {
   const { cwd } = repo({ origin: "none" });
   git(cwd, ["worktree", "add", "-q", ".edda", "-b", "elsewhere"]);
   assertRefuses(cwd, /\.edda exists but isn't a copy of the record/);
+});
+
+// Links earlier versions made
+
+test("init removes the link an earlier version made in its own worktree only, and keeps it ignored until none is left", { skip: linkSkip }, () => {
+  const { cwd } = repo({ origin: "none" });
+  init(cwd);
+  const linked = join(tempDir(), "linked");
+  git(cwd, ["worktree", "add", "-q", linked, "-b", "feature"]);
+  for (const dir of [cwd, linked]) symlinkSync(".edda", join(dir, "edda"));
+  writeFileSync(join(cwd, ".git", "info", "exclude"), "/edda\n/.edda\n");
+  writeFileSync(join(cwd, ".edda", "index.md"), "# Unsaved\n");
+  const copies = [snapshot(record(cwd)), snapshot(record(linked))];
+  const { stdout } = init(cwd);
+  assert.match(stdout, /Removed .*edda, the link to the record's copy that an earlier version of Edda made/);
+  assertCopy(cwd);
+  assert.ok(lstatSync(join(linked, "edda")).isSymbolicLink(), "the linked worktree keeps its link");
+  assert.equal(read(cwd, ".git/info/exclude"), "/edda\n/.edda\n");
+  assert.doesNotMatch(git(linked, ["status", "--porcelain", "--untracked-files=all"]), /edda/);
+  init(linked);
+  assertCopy(cwd, linked);
+  assert.equal(read(cwd, ".git/info/exclude"), "/.edda\n");
+  assert.deepEqual([snapshot(record(cwd)), snapshot(record(linked))], copies);
+});
+
+test("a dangling link an earlier version made is removed, and the copy set up", { skip: linkSkip }, () => {
+  const { cwd } = repo({ origin: "none" });
+  symlinkSync(".edda", join(cwd, "edda"));
+  init(cwd);
+  assertCopy(cwd);
+});
+
+test("someone else's link or file at edda is left alone", { skip: linkSkip }, () => {
+  const { cwd } = repo({ origin: "none" });
+  const elsewhere = tempDir();
+  mkdirSync(join(elsewhere, "docs"));
+  symlinkSync(join(elsewhere, "docs"), join(cwd, "edda"));
+  init(cwd);
+  assertCopy(cwd, cwd, { old: false });
+  assert.equal(readlinkSync(join(cwd, "edda")), join(elsewhere, "docs"));
+  const other = repo({ origin: "none", files: { edda: "a file\n" } }).cwd;
+  init(other);
+  assertCopy(other, other, { old: false });
+  assert.equal(read(other, "edda"), "a file\n");
 });

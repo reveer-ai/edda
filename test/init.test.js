@@ -42,36 +42,57 @@ const block = read(edda(["init"]).cwd, "AGENTS.md");
 
 // The index
 
-test("creates edda/index.md from the seed in a fresh directory", () => {
+test("creates .edda/index.md from the seed in a fresh directory", () => {
   const { status, stdout, cwd } = edda(["init"]);
   assert.equal(status, 0);
-  assert.match(stdout, /Created edda\/index\.md/);
-  assert.equal(read(cwd, "edda/index.md"), seed);
+  assert.match(stdout, /Created \.edda\/index\.md/);
+  assert.equal(read(cwd, ".edda/index.md"), seed);
+  assert.equal(existsSync(join(cwd, "edda")), false);
 });
 
-test("adds the index to an existing edda/ directory without touching its other files", () => {
-  const cwd = setup({ "edda/notes.md": "kept\n" });
+test("adds the index to an existing .edda/ directory without touching its other files", () => {
+  const cwd = setup({ ".edda/notes.md": "kept\n" });
   const { status } = edda(["init"], cwd);
   assert.equal(status, 0);
-  assert.equal(read(cwd, "edda/index.md"), seed);
-  assert.equal(read(cwd, "edda/notes.md"), "kept\n");
+  assert.equal(read(cwd, ".edda/index.md"), seed);
+  assert.equal(read(cwd, ".edda/notes.md"), "kept\n");
 });
 
-test("leaves a 0.1.0 edda/README.md alone and adds the index beside it", () => {
+test("moves a record from edda/ to .edda/, unchanged, and says so", () => {
+  const cwd = setup({ "edda/index.md": "# Our index\n", "edda/decisions.md": "# Decisions\n" });
+  const { status, stdout } = edda(["init"], cwd);
+  assert.equal(status, 0);
+  assert.match(stdout, /Moved the record from edda\/ to \.edda\//);
+  assert.equal(read(cwd, ".edda/index.md"), "# Our index\n");
+  assert.equal(read(cwd, ".edda/decisions.md"), "# Decisions\n");
+  assert.equal(lstatSync(join(cwd, "edda"), { throwIfNoEntry: false }), undefined);
+});
+
+test("moves a 0.1.0 edda/README.md to .edda/ and adds the index beside it", () => {
   const cwd = setup({ "edda/README.md": "# Old record\n" });
   const { status } = edda(["init"], cwd);
   assert.equal(status, 0);
-  assert.equal(read(cwd, "edda/index.md"), seed);
-  assert.equal(read(cwd, "edda/README.md"), "# Old record\n");
+  assert.equal(read(cwd, ".edda/index.md"), seed);
+  assert.equal(read(cwd, ".edda/README.md"), "# Old record\n");
+  assert.equal(existsSync(join(cwd, "edda")), false);
+});
+
+test("with both edda/ and .edda/, fails, names both, and changes nothing", () => {
+  const cwd = setup({ "edda/index.md": "# Old\n", ".edda/index.md": "# New\n", "AGENTS.md": "# Agents\n" });
+  const before = snapshot(cwd);
+  const { status, stderr } = edda(["init"], cwd);
+  assert.notEqual(status, 0);
+  assert.match(stderr, /^edda: both .*edda and .*\.edda exist/);
+  assert.deepEqual(snapshot(cwd), before);
 });
 
 test("leaves an existing index unchanged when run again", () => {
   const { cwd } = edda(["init"]);
-  writeFileSync(join(cwd, "edda", "index.md"), "# Our index\n");
+  writeFileSync(join(cwd, ".edda", "index.md"), "# Our index\n");
   const { status, stdout } = edda(["init"], cwd);
   assert.equal(status, 0);
   assert.match(stdout, /already exists, so it was left as it is/);
-  assert.equal(read(cwd, "edda/index.md"), "# Our index\n");
+  assert.equal(read(cwd, ".edda/index.md"), "# Our index\n");
 });
 
 // The pointer block
@@ -79,8 +100,9 @@ test("leaves an existing index unchanged when run again", () => {
 test("the block names the index, imports it, and says how to set the record up when it's missing", () => {
   assert.ok(block.startsWith(`${begin} -->\n`));
   assert.ok(block.endsWith(`\n${end}\n`));
-  assert.match(block, /Start by reading `edda\/index\.md`/);
-  assert.match(block, /^@edda\/index\.md$/m);
+  assert.match(block, /Start by reading `\.edda\/index\.md`/);
+  assert.match(block, /^@\.edda\/index\.md$/m);
+  assert.doesNotMatch(block, /(^|[^.])edda\//m, "the block names .edda/ only");
   assert.match(block, /`npx edda-ai init`/);
 });
 
@@ -211,8 +233,8 @@ test("pairs the end marker with the nearest begin marker", () => {
 
 // Failures and scope
 
-test("fails without changes when edda is a file", () => {
-  const cwd = setup({ edda: "not a directory\n", "AGENTS.md": "# Agents\n" });
+test("fails without changes when .edda is a file", () => {
+  const cwd = setup({ ".edda": "not a directory\n", "AGENTS.md": "# Agents\n" });
   const before = snapshot(cwd);
   const { status, stderr } = edda(["init"], cwd);
   assert.notEqual(status, 0);
@@ -224,7 +246,7 @@ test("changes nothing but the index and the block", () => {
   const cwd = setup({
     "AGENTS.md": "# Agents\n",
     "src/index.js": "code\n",
-    "edda/notes.md": "notes\n",
+    ".edda/notes.md": "notes\n",
     ".claude/settings.json": "{}\n",
   });
   const before = snapshot(cwd);
@@ -232,16 +254,16 @@ test("changes nothing but the index and the block", () => {
   assert.deepEqual(snapshot(cwd), {
     ...before,
     "AGENTS.md": `# Agents\n\n${block}`,
-    "edda/index.md": seed,
+    ".edda/index.md": seed,
   });
 });
 
-test("in a git repository, fails without changes when edda is a file", () => {
-  const { cwd } = repo({ files: { edda: "not a directory\n", "AGENTS.md": "# Agents\n" } });
+test("in a git repository, fails without changes when .edda is a file", () => {
+  const { cwd } = repo({ files: { ".edda": "not a directory\n", "AGENTS.md": "# Agents\n" } });
   const before = repoState(cwd);
   const { status, stderr } = edda(["init"], cwd);
   assert.notEqual(status, 0);
-  assert.match(stderr, /^edda: .*isn't a directory/);
+  assert.match(stderr, /^edda: .*\.edda exists but isn't a copy of the record/);
   assert.deepEqual(repoState(cwd), before);
 });
 
@@ -257,9 +279,8 @@ test("in a git repository, changes nothing but the record, the block, the ignore
   assert.deepEqual(after.files, {
     ...before.files,
     "AGENTS.md": `# Agents\n\n${block}`,
-    ".gitignore": "/edda\n/.edda\n",
-    ".ignore": "!/edda\n",
-    edda: "-> .edda",
+    ".gitignore": "/.edda\n",
+    ".ignore": "!/.edda\n",
     ".edda/": null,
     ".edda/.git": read(cwd, ".edda/.git"),
     ".edda/index.md": seed,
@@ -268,8 +289,8 @@ test("in a git repository, changes nothing but the record, the block, the ignore
   assert.equal(refs(origin), [originRefs, `refs/heads/edda ${recordTip}`].join("\n").split("\n").sort().join("\n"));
   assert.equal(after.index, before.index);
   assert.equal(after.head, before.head);
-  assert.deepEqual(after.hooks.map(([name]) => name).sort(), ["post-checkout", "post-merge"]);
-  assert.equal(after.exclude, `${before.exclude}/edda\n/.edda\n`);
+  assert.deepEqual(after.hooks.map(([name]) => name), ["post-checkout"]);
+  assert.equal(after.exclude, `${before.exclude}/.edda\n`);
 });
 
 test("a second run changes nothing", () => {

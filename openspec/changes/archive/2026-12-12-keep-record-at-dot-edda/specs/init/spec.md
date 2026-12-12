@@ -1,0 +1,115 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Seeds the record
+`edda init` SHALL create `.edda/index.md` in the project's directory, creating the `.edda/` directory if needed. The file's content SHALL be the seed index that ships with the package: a blank slate that leaves the record's contents and shape to the project's agent.
+
+#### Scenario: Fresh repository
+- **GIVEN** a directory outside any git repository, with no `.edda/` or `edda/` directory
+- **WHEN** a user runs `edda init` there
+- **THEN** `.edda/index.md` exists with the seed index's content, the command reports that it created the file, and it exits with status 0
+
+#### Scenario: Directory exists without a record
+- **GIVEN** a directory outside any git repository, with a `.edda/` directory but no `.edda/index.md`
+- **WHEN** a user runs `edda init` there
+- **THEN** `.edda/index.md` is created with the seed index's content, and nothing else in `.edda/` changes
+
+#### Scenario: Record from 0.1.0
+- **GIVEN** a directory outside any git repository, with an `edda/README.md` and no `edda/index.md`
+- **WHEN** a user runs `edda init` there
+- **THEN** `.edda/index.md` is created with the seed index's content, and `.edda/README.md` holds what `edda/README.md` held
+
+#### Scenario: Record branch without an index
+- **GIVEN** a git repository whose `edda` branch has files but no `index.md`
+- **WHEN** a user runs `edda init`
+- **THEN** `index.md` is created in the record's copy at `.edda/` with the seed index's content, uncommitted, and the branch's other files are unchanged
+
+### Requirement: Never overwrites an existing record
+`edda init` SHALL leave an existing `.edda/index.md` unchanged, report that it left the file alone, and continue.
+
+#### Scenario: Running init again
+- **GIVEN** a directory whose `.edda/index.md` has been edited since it was created
+- **WHEN** a user runs `edda init` there
+- **THEN** the file's content is unchanged, the command says it left the file as it is, and it exits with status 0
+
+### Requirement: Reports failures
+If any step of `edda init` fails, for example because `.edda` already exists as a file, it SHALL print an error to standard error, exit with a non-zero status, and stop at the failing step. It sets up the record first, so a failure there leaves everything else unchanged. Pushing a new record branch is the one step that only warns (see the `record-branch` spec).
+
+#### Scenario: edda is a file
+- **GIVEN** a directory outside any git repository where `.edda` is a regular file
+- **WHEN** a user runs `edda init` there
+- **THEN** the command prints an error starting with `edda:` to standard error, exits with a non-zero status, leaves the file unchanged, and creates or changes nothing else
+
+### Requirement: Changes nothing else
+`edda init` SHALL NOT create, change or delete anything except `.edda/index.md` and its `.edda/` directory, an `edda/` directory it renames to `.edda/` outside git, the pointer block in `AGENTS.md` and `CLAUDE.md`, and `AGENTS.md` when it creates one, and, inside a git repository, what the requirement "Changes only the record's setup in git" allows.
+
+#### Scenario: Other files untouched
+- **GIVEN** a repository with other files in `.edda/`, an `AGENTS.md` with its own content, and a `.claude/` directory
+- **WHEN** a user runs `edda init` there
+- **THEN** the other files in `.edda/` and everything in `.claude/` are unchanged, and `AGENTS.md` keeps its own content, followed by the pointer block
+
+#### Scenario: Running init twice
+- **GIVEN** a directory where `edda init` has run
+- **WHEN** a user runs `edda init` there again
+- **THEN** every file is the same as after the first run
+
+### Requirement: Points agents at the record
+`edda init` SHALL append a pointer block to the end of each of `AGENTS.md` and `CLAUDE.md` that exists in the project's directory, except a `CLAUDE.md` that imports `AGENTS.md`, leaving the rest of the file unchanged. The block SHALL start with a line `<!-- edda:begin -->` and end with a line `<!-- edda:end -->`. It SHALL tell the agent to start by reading `.edda/index.md`, and SHALL import it with a line `@.edda/index.md`.
+
+#### Scenario: Both files exist
+- **GIVEN** a directory with an `AGENTS.md` and a `CLAUDE.md` that doesn't import it
+- **WHEN** a user runs `edda init` there
+- **THEN** each file keeps its content, followed by a blank line and the pointer block, and the command reports each file it changed
+
+#### Scenario: Only one file exists
+- **GIVEN** a directory with a `CLAUDE.md` and no `AGENTS.md`
+- **WHEN** a user runs `edda init` there
+- **THEN** `CLAUDE.md` ends with the pointer block, and no `AGENTS.md` is created
+
+#### Scenario: Block contents
+- **WHEN** init adds the pointer block
+- **THEN** the block names `.edda/index.md` and contains the line `@.edda/index.md`, and doesn't name `edda/` without the dot
+
+### Requirement: Changes only the record's setup in git
+Inside a git repository, besides what "Changes nothing else" allows, `edda init` SHALL change only: the `edda` branch, locally and on `origin`; this worktree's copy at `.edda/` and the old `edda` link there; its lines for `edda` and `.edda` in `.gitignore`, `info/exclude` and `.ignore`; its `post-checkout` hook, and the `post-merge` hook earlier versions installed, with the project hook kept beside it; and the staged removal of a record it moves. It SHALL NOT commit on the code's branch.
+
+#### Scenario: Nothing committed on the code's branch
+- **GIVEN** a git repository on `main`
+- **WHEN** a user runs `edda init`
+- **THEN** `main` points to the same commit as before, and its changes to `.gitignore` and `.ignore`, and any removal of a moved record, are left for the person to commit
+
+### Requirement: Says how to set up a missing record
+The pointer block SHALL tell the agent that if `.edda/index.md` is missing, as in a fresh clone or a cloud session, `npx edda-ai init` sets the record up.
+
+#### Scenario: Block names the setup command
+- **WHEN** init adds the pointer block
+- **THEN** the block names `npx edda-ai init`
+
+### Requirement: Works from the repository root
+`edda init` SHALL work in the project's directory: inside a git repository, the root of the worktree it runs in, wherever in that worktree it's run; outside git, the current working directory. Every path init reads or writes, including `.edda/`, `AGENTS.md` and `CLAUDE.md`, SHALL be in the project's directory.
+
+#### Scenario: Run from a subdirectory
+- **GIVEN** a git repository with an `AGENTS.md` at its root and a subdirectory `src/`
+- **WHEN** a user runs `edda init` in `src/`
+- **THEN** the record is at the root's `.edda/`, the root's `AGENTS.md` has the pointer block, and nothing is created in `src/`
+
+#### Scenario: Outside git
+- **GIVEN** a directory that isn't inside a git repository, with a subdirectory `src/`
+- **WHEN** a user runs `edda init` in `src/`
+- **THEN** `src/.edda/index.md` and `src/AGENTS.md` are created
+
+## ADDED Requirements
+
+### Requirement: Moves an edda/ directory to .edda/ outside git
+Outside a git repository, when there's an `edda/` directory and nothing at `.edda`, `edda init` SHALL rename `edda/` to `.edda/` before seeding the index, and say so. When both exist, it SHALL stop with an error that names both, exit with a non-zero status, and change nothing.
+
+#### Scenario: Record from an earlier version
+- **GIVEN** a directory outside any git repository, with an `edda/` directory holding an `index.md` and a `decisions.md`
+- **WHEN** a user runs `edda init` there
+- **THEN** `.edda/` holds both files unchanged, there's nothing at `edda`, and the command says it moved the record
+
+#### Scenario: Both directories
+- **GIVEN** a directory outside any git repository, with both an `edda/` and a `.edda/` directory
+- **WHEN** a user runs `edda init` there
+- **THEN** the command prints an error starting with `edda:` that names both, exits with a non-zero status, and changes nothing
