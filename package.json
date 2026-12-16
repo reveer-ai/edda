@@ -1,6 +1,6 @@
 {
   "name": "edda-ai",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Keep a project's record in the repository, so any agent or person who starts fresh gets the full picture.",
   "type": "module",
   "bin": {
@@ -9,7 +9,8 @@
   "files": [
     "bin",
     "lib",
-    "seed"
+    "seed",
+    "skills"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",

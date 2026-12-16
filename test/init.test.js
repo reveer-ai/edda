@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
-import { edda, git, refs, repo, repoState, seed, tempDir } from "./helpers.js";
+import { spawnSync } from "node:child_process";
+import { edda, env, git, packageRoot, refs, repo, repoState, seed, tempDir } from "./helpers.js";
 
 const begin = "<!-- edda:begin";
 const end = "<!-- edda:end -->";
@@ -39,6 +40,16 @@ const count = (text, needle) => text.split(needle).length - 1;
 
 // The block exactly as init writes it, taken from a fresh AGENTS.md so the tests don't repeat its text.
 const block = read(edda(["init"]).cwd, "AGENTS.md");
+
+// The tend skill as the package ships it, and the entries init adds for it.
+const skill = read(packageRoot, "skills/edda-tend/SKILL.md");
+const installedSkill = {
+  ".agents/": null,
+  ".agents/skills/": null,
+  ".agents/skills/edda-tend/": null,
+  ".agents/skills/edda-tend/SKILL.md": skill,
+};
+const claudeLink = { ".claude/skills/": null, ".claude/skills/edda-tend": "-> ../../.agents/skills/edda-tend" };
 
 // The index
 
@@ -242,7 +253,7 @@ test("fails without changes when .edda is a file", () => {
   assert.deepEqual(snapshot(cwd), before);
 });
 
-test("changes nothing but the index and the block", () => {
+test("changes nothing but the index, the block and the skills", () => {
   const cwd = setup({
     "AGENTS.md": "# Agents\n",
     "src/index.js": "code\n",
@@ -255,6 +266,8 @@ test("changes nothing but the index and the block", () => {
     ...before,
     "AGENTS.md": `# Agents\n\n${block}`,
     ".edda/index.md": seed,
+    ...installedSkill,
+    ...claudeLink,
   });
 });
 
@@ -267,7 +280,7 @@ test("in a git repository, fails without changes when .edda is a file", () => {
   assert.deepEqual(repoState(cwd), before);
 });
 
-test("in a git repository, changes nothing but the record, the block, the ignore lines and the hook", () => {
+test("in a git repository, changes nothing but the record, the block, the skills, the ignore lines and the hook", () => {
   const { cwd, origin } = repo({
     files: { "AGENTS.md": "# Agents\n", "src/index.js": "code\n", ".claude/settings.json": "{}\n" },
   });
@@ -284,6 +297,8 @@ test("in a git repository, changes nothing but the record, the block, the ignore
     ".edda/": null,
     ".edda/.git": read(cwd, ".edda/.git"),
     ".edda/index.md": seed,
+    ...installedSkill,
+    ...claudeLink,
   });
   assert.equal(after.refs, [before.refs, `refs/heads/edda ${recordTip}`, `refs/remotes/origin/edda ${recordTip}`].join("\n").split("\n").sort().join("\n"));
   assert.equal(refs(origin), [originRefs, `refs/heads/edda ${recordTip}`].join("\n").split("\n").sort().join("\n"));
@@ -300,4 +315,101 @@ test("a second run changes nothing", () => {
   const { status } = edda(["init"], cwd);
   assert.equal(status, 0);
   assert.deepEqual(snapshot(cwd), first);
+});
+
+// The skills
+
+test("installs the tend skill in .agents/skills/, and no .claude/ without Claude Code", () => {
+  const cwd = setup({ "AGENTS.md": "# Agents\n" });
+  const { status, stdout } = edda(["init"], cwd);
+  assert.equal(status, 0);
+  assert.match(stdout, /Installed the edda-tend skill in \.agents\/skills\//);
+  assert.equal(read(cwd, ".agents/skills/edda-tend/SKILL.md"), skill);
+  assert.equal(existsSync(join(cwd, ".claude")), false);
+});
+
+test("replaces an edited skill and drops files the package doesn't have", () => {
+  const cwd = setup({ "AGENTS.md": "# Agents\n" });
+  edda(["init"], cwd);
+  writeFileSync(join(cwd, ".agents/skills/edda-tend/SKILL.md"), "edited\n");
+  writeFileSync(join(cwd, ".agents/skills/edda-tend/notes.md"), "extra\n");
+  const { stdout } = edda(["init"], cwd);
+  assert.match(stdout, /Updated the edda-tend skill in \.agents\/skills\//);
+  assert.deepEqual(readdirSync(join(cwd, ".agents/skills/edda-tend")), ["SKILL.md"]);
+  assert.equal(read(cwd, ".agents/skills/edda-tend/SKILL.md"), skill);
+});
+
+test("leaves the project's own skills alone", () => {
+  const cwd = setup({ "AGENTS.md": "# Agents\n", ".agents/skills/deploy/SKILL.md": "# Deploy\n", ".claude/skills/deploy": "# Mine\n" });
+  edda(["init"], cwd);
+  assert.equal(read(cwd, ".agents/skills/deploy/SKILL.md"), "# Deploy\n");
+  assert.equal(read(cwd, ".claude/skills/deploy"), "# Mine\n");
+});
+
+test("links the skill from .claude/skills/ when there's CLAUDE.md", () => {
+  const cwd = setup({ "CLAUDE.md": "# Claude\n" });
+  const { stdout } = edda(["init"], cwd);
+  assert.match(stdout, /Linked the edda-tend skill from \.claude\/skills\//);
+  assert.equal(readlinkSync(join(cwd, ".claude/skills/edda-tend")), "../../.agents/skills/edda-tend");
+  assert.equal(read(cwd, ".claude/skills/edda-tend/SKILL.md"), skill);
+});
+
+test("links the skill when there's a .claude/ directory and only AGENTS.md", () => {
+  const cwd = setup({ "AGENTS.md": "# Agents\n" });
+  mkdirSync(join(cwd, ".claude"));
+  edda(["init"], cwd);
+  assert.equal(readlinkSync(join(cwd, ".claude/skills/edda-tend")), "../../.agents/skills/edda-tend");
+});
+
+test("replaces a plain file at the link's path with the link", () => {
+  // What git writes for a link when core.symlinks is off.
+  const cwd = setup({ "CLAUDE.md": "# Claude\n", ".claude/skills/edda-tend": "../../.agents/skills/edda-tend" });
+  const { stdout } = edda(["init"], cwd);
+  assert.match(stdout, /Updated the link to the edda-tend skill in \.claude\/skills\//);
+  assert.ok(lstatSync(join(cwd, ".claude/skills/edda-tend")).isSymbolicLink());
+});
+
+test("says the skill and its link are up to date on a second run", () => {
+  const cwd = setup({ "CLAUDE.md": "# Claude\n" });
+  edda(["init"], cwd);
+  const { stdout } = edda(["init"], cwd);
+  assert.match(stdout, /The edda-tend skill in \.agents\/skills\/ is up to date/);
+  assert.match(stdout, /The link to the edda-tend skill in \.claude\/skills\/ is up to date/);
+});
+
+test("copies the skill to .claude/skills/ where links aren't allowed, and keeps the copy current", () => {
+  // Makes every symbolic link fail as it does on Windows without the permission.
+  const preload = join(tempDir(), "no-links.mjs");
+  writeFileSync(
+    preload,
+    `import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+fs.symlinkSync = () => { throw Object.assign(new Error("EPERM: operation not permitted"), { code: "EPERM" }); };
+syncBuiltinESMExports();
+`,
+  );
+  const run = (cwd) =>
+    spawnSync(process.execPath, ["--import", preload, join(packageRoot, "bin", "edda.js"), "init"], { cwd, env, encoding: "utf8" });
+  const cwd = setup({ "CLAUDE.md": "# Claude\n" });
+  const first = run(cwd);
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /Copied the edda-tend skill to \.claude\/skills\/, because this system doesn't allow a link there/);
+  assert.ok(lstatSync(join(cwd, ".claude/skills/edda-tend")).isDirectory());
+  assert.equal(read(cwd, ".claude/skills/edda-tend/SKILL.md"), skill);
+  const copied = snapshot(cwd);
+  const second = run(cwd);
+  assert.match(second.stdout, /The copy of the edda-tend skill in \.claude\/skills\/ is up to date/);
+  assert.deepEqual(snapshot(cwd), copied);
+  writeFileSync(join(cwd, ".claude/skills/edda-tend/SKILL.md"), "stale\n");
+  run(cwd);
+  assert.equal(read(cwd, ".claude/skills/edda-tend/SKILL.md"), skill);
+});
+
+test("in a git repository, the skills are left untracked for the person to commit, not ignored", () => {
+  const { cwd } = repo({ files: { "CLAUDE.md": "# Claude\n" } });
+  edda(["init"], cwd);
+  const status = git(cwd, ["status", "--porcelain", "--ignored", "--untracked-files=all"]).split("\n");
+  assert.ok(status.includes("?? .agents/skills/edda-tend/SKILL.md"), status.join("\n"));
+  assert.ok(status.includes("?? .claude/skills/edda-tend"), status.join("\n"));
+  assert.equal(git(cwd, ["ls-files", ".agents", ".claude"]), "");
 });
