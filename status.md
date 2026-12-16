@@ -17,7 +17,7 @@ Where things stand, as of 2026-12-12. Update this as things change; Linear, git 
 
 ## Linear
 
-- EDA-15 (an `edda-tend` skill that tends the record every week, with no one watching) is In Progress, started 2026-12-15 on branch `eda-15-add-an-edda-tend-skill-that-tends-the-record-every` with the OpenSpec change `add-tend-skill`. Only the change's scaffold exists so far; the proposal and the skill's text wait on Josh.
+- EDA-15 (an `edda-tend` skill that tends the record every week, with no one watching) is In Progress: PR #14, opened 2026-12-16 with the OpenSpec change `add-tend-skill` still active. Josh approved the skill's wording in chat on 2026-12-16; the PR waits on his review. No real tend pass has been run yet.
 - EDA-13 (keep the record only at `.edda/`) is Done: PR #13 was archived and bumped in its last commit, and merged 2026-12-12 as `013e33c`. Linear's GitHub integration moved it to Done. EDA-14 (`edda save` can't push when origin is a relative path) is in Backlog.
 - Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-11 (relink the record after a pull, #11) and EDA-12 (release 0.3.0) are Done. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
 - On 2026-11-16 the original EDA-4 (write the skill), EDA-5 (install the skill) and EDA-6 (add the pointer) were merged into EDA-4, and EDA-5 was later reused for release automation.
