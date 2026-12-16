@@ -61,7 +61,7 @@ test("init leaves main's HEAD and index alone, and leaves its changes for the pe
   init(cwd);
   assert.equal(git(cwd, ["rev-parse", "HEAD"]), head);
   assert.equal(git(cwd, ["ls-files", "-s"]), index);
-  assert.deepEqual(git(cwd, ["status", "--porcelain"]).split("\n"), [" M AGENTS.md", "?? .gitignore", "?? .ignore"]);
+  assert.deepEqual(git(cwd, ["status", "--porcelain"]).split("\n"), [" M AGENTS.md", "?? .agents/", "?? .gitignore", "?? .ignore"]);
 });
 
 test("an untracked edda/ becomes the branch's first commit, and its copy holds the same files", () => {
@@ -372,7 +372,7 @@ test("the record is ignored on a branch from before init, in a linked worktree a
   git(cwd, ["worktree", "add", "-q", linked, "old"]);
   assert.ok(existsSync(record(linked)));
   for (const dir of [cwd, linked]) {
-    assert.doesNotMatch(git(dir, ["status", "--porcelain", "--untracked-files=all"]), /edda/, dir);
+    assert.doesNotMatch(git(dir, ["status", "--porcelain", "--untracked-files=all"]), /^.. \.?edda(\/|$)/m, dir);
   }
 });
 
