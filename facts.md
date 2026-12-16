@@ -17,6 +17,7 @@ From its docs ([skills](https://code.claude.com/docs/en/skills), [memory](https:
 - The docs call `CLAUDE.md` "context, not enforced configuration", ask for concrete, verifiable rules, and suggest staying under 200 lines. Nothing official says IMPORTANT or ALL CAPS helps.
 - **Verified by running it, 2026-11-16:** headless `claude -p`, with every file tool blocked, quoted `edda/index.md` exactly, both through a `CLAUDE.md` in a scratch repo and through `AGENTS.md` alone in this repo. The `[//]: # (...)` comment survived.
 - `claude -p --tools ""` swallows the prompt; pipe the prompt on stdin instead.
+- With every tool off (`--tools ""`), headless Claude Code has no skill listing, so it can't say which skills it found. With `--tools "Skill"` it lists them with their descriptions. That's how EDA-15 checked that 2.1.348 finds `edda-tend` through `.claude/skills/edda-tend`, a relative link to `../../.agents/skills/edda-tend` (2026-12-16).
 - On Josh's Linux machine, `rg` in Claude Code's Bash is a shell function that runs Claude Code's bundled ripgrep, so `spawnSync("rg")` finds nothing and the tests skip the ripgrep test. A symbolic link named `rg` to `~/.local/share/claude/versions/<version>`, put first on `PATH`, makes it a real `rg` (2026-12-12).
 - Its permission check blocked `npx -y yaml-lint` (2026-11-17); `ruby -ryaml` parses workflow YAML instead.
 - **The record behind EDA-10's link** (`edda` linking to an ignored `.edda/` in the main checkout), tested 2026-12-04 with headless Claude Code 2.1.327, in a repository under `~/Library/Caches`:
