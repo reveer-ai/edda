@@ -69,6 +69,7 @@ Checked 2026-11-16.
 - A force-push to `main` triggers `release.yml`; that's harmless when the version is already on npm.
 - A squash commit rebuilt or reworded locally loses GitHub's "Verified" signature, and its committer becomes the local user. The EDA-1, EDA-2 and EDA-8 commits on `main` were rewritten this way (EDA-8's original was `1d133d0`, which PR #8 still links to).
 - Relative file links in a PR description don't resolve; use full `blob/<branch>/…` URLs.
+- `gh pr edit` on Josh's Linux machine fails with a GraphQL error about Projects (classic) and changes nothing (2026-12-16). Use `gh api -X PATCH repos/reveer-ai/edda/pulls/<n> -F body=@<file>`.
 - `gh run rerun <run> --job <job id>` reruns one job and reuses earlier jobs' outputs. `gh release view --json isLatest` isn't a valid field; use `gh release list`.
 - A workflow step can be tested locally: extract its `run` script with `ruby -ryaml` and run it with `bash -e` against stub commands on `PATH`.
 
