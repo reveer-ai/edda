@@ -1,6 +1,6 @@
 ---
 name: edda-tend
-description: Tend the project's record in .edda/. Check it against everything you can reach, fix what's wrong, remove what no longer helps, reshape what no longer fits, and add what's missing. Meant to run on a schedule, with no one watching.
+description: Tend the project's record in .edda/. Check it against everything you can reach, fix what's wrong, remove what no longer helps, reshape what no longer fits, and add what's missing. Intended to run on a schedule, with no one watching.
 ---
 
 # Tend the record
