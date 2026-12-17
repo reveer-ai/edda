@@ -61,7 +61,7 @@ Checked 2026-11-16.
 - Trusted publishing needs npm 11.5.1+ and Node 22.14.0+. A new trusted publisher shows "Pending validation" until its first publish, and expires 2 days after it's created if nothing publishes. Provenance is automatic for a public package from a public repository.
 - `npm view <pkg>@<missing version>` exits 1 with E404; to test for a version, check `npm view <pkg> versions --json` with `jq`. `--prefer-online` skips the local cache. `gitHead` records the commit a version was published from.
 - The `files` field can include a dot-directory such as `.agents/skills/edda`.
-- In this repository on Josh's Linux machine, `npx edda-ai` ran 0.1.0 from an old npx cache entry (`~/.npm/_npx/4ae9f2c850f34764`) and created a plain `edda/README.md` (2026-12-12). Outside the repository it installed 0.3.0. Run init and save here with `node bin/edda.js`.
+- In this repository on Josh's Linux machine, `npx edda-ai` runs 0.1.0 from an old global install: `/usr/local/bin/edda`, which links into `/usr/local/lib/node_modules/edda-ai` and belongs to root (checked 2026-12-17). On 2026-12-12 it created a plain `edda/README.md` here. npm's own global folder there is nvm's, so `npm install -g edda-ai@latest` doesn't replace it; it has to be removed by hand. Outside the repository, `npx edda-ai` gets the latest, and `npx edda-ai@latest` does in both. Until it's removed, run init and save here with `node bin/edda.js`.
 
 ## GitHub
 
