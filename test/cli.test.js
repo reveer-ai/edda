@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { edda, version } from "./helpers.js";
+import { eddaWithNpm, edda, snapshot, version } from "./helpers.js";
 
-test("no arguments prints usage listing init and save", () => {
+test("no arguments prints usage listing init, save and update", () => {
   const { status, stdout } = edda([]);
   assert.equal(status, 0);
   assert.match(stdout, /^Usage: edda <command>/);
   assert.match(stdout, /^  init\b/m);
   assert.match(stdout, /^  save\b/m);
+  assert.match(stdout, /^  update\b/m);
 });
 
 test("--help and -h print the same usage", () => {
@@ -33,4 +34,14 @@ test("an unknown command fails with the command name and usage on stderr", () =>
   assert.equal(stdout, "");
   assert.match(stderr, /Unknown command: bogus/);
   assert.match(stderr, /Usage: edda <command>/);
+});
+
+test("update with an argument is an unknown command, and changes nothing", () => {
+  const { status, stdout, stderr, cwd, calls } = eddaWithNpm(["update", "0.4.0"]);
+  assert.notEqual(status, 0);
+  assert.equal(stdout, "");
+  assert.match(stderr, /Unknown command: update 0\.4\.0/);
+  assert.match(stderr, /Usage: edda <command>/);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(snapshot(cwd), {});
 });

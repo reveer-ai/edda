@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+// A stand-in for npm, put first on PATH by the update tests so they never reach the registry or
+// the machine's global packages. It logs each call to EDDA_NPM_LOG, one JSON line with its
+// arguments and directory, and acts it out as the test's environment says:
+// - EDDA_NPM_LATEST: what `npm view edda-ai@latest version` answers.
+// - EDDA_NPM_ROOT: what `npm root -g` answers; unset, it fails.
+// - EDDA_NPM_FAIL: a comma-separated list of the calls that fail: view, root, install,
+//   install-g, exec.
+// `install` writes the spec into package.json as npm would for the flags given, and a lockfile.
+// `exec` runs this checkout's `edda init`.
+const { spawnSync } = require("node:child_process");
+const { appendFileSync, existsSync, readFileSync, writeFileSync } = require("node:fs");
+const { join } = require("node:path");
+
+const args = process.argv.slice(2);
+if (process.env.EDDA_NPM_LOG) appendFileSync(process.env.EDDA_NPM_LOG, `${JSON.stringify({ args, cwd: process.cwd() })}\n`);
+
+const global = args.includes("-g") || args.includes("--global");
+const call = args[0] === "install" && global ? "install-g" : args[0];
+const failing = (process.env.EDDA_NPM_FAIL || "").split(",");
+if (failing.includes(call)) {
+  console.error(`npm error the stand-in npm was told to fail ${call}`);
+  process.exit(1);
+}
+
+switch (call) {
+  case "view":
+    console.log(process.env.EDDA_NPM_LATEST);
+    break;
+  case "root":
+    if (!process.env.EDDA_NPM_ROOT) {
+      console.error("npm error no global folder");
+      process.exit(1);
+    }
+    console.log(process.env.EDDA_NPM_ROOT);
+    break;
+  case "install-g":
+    console.log(`added 1 package (stand-in, global)`);
+    break;
+  case "install":
+    install();
+    break;
+  case "exec":
+    exec();
+    break;
+  default:
+    console.error(`npm error the stand-in npm doesn't act out ${args.join(" ")}`);
+    process.exit(1);
+}
+
+function install() {
+  const spec = args.find((arg) => arg.startsWith("edda-ai@"));
+  const version = spec.slice("edda-ai@".length);
+  const npmrc = existsSync(".npmrc") ? readFileSync(".npmrc", "utf8") : "";
+  const prefixArg = args.find((arg) => arg.startsWith("--save-prefix="));
+  let exact = /^save-exact\s*=\s*true\s*$/m.test(npmrc);
+  if (args.includes("--save-exact")) exact = true;
+  if (args.includes("--no-save-exact")) exact = false;
+  const prefix = prefixArg ? prefixArg.slice("--save-prefix=".length) : "^";
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  const section = ["dependencies", "devDependencies", "optionalDependencies"].find((name) => pkg[name]?.["edda-ai"]) || "dependencies";
+  pkg[section] = { ...pkg[section], "edda-ai": exact ? version : `${prefix}${version}` };
+  writeFileSync("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
+  writeFileSync("package-lock.json", `${JSON.stringify({ packages: { "node_modules/edda-ai": { version } } }, null, 2)}\n`);
+  console.log(`added 1 package (stand-in)`);
+}
+
+function exec() {
+  const dashes = args.indexOf("--");
+  const command = args.slice(dashes + 1);
+  if (command[0] !== "edda") {
+    console.error(`npm error the stand-in npm only runs edda, not ${command.join(" ")}`);
+    process.exit(1);
+  }
+  const bin = join(__dirname, "..", "..", "..", "bin", "edda.js");
+  const result = spawnSync(process.execPath, [bin, ...command.slice(1)], { stdio: "inherit" });
+  process.exit(result.status ?? 1);
+}

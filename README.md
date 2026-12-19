@@ -39,7 +39,7 @@ Commit the changes to `.gitignore`, `.ignore`, `AGENTS.md`/`CLAUDE.md` and the s
 
 Outside git, init puts the record in a plain `.edda/` directory in the current directory, and you keep it however you like. If you have an `edda/` directory from an earlier version, init renames it to `.edda/`.
 
-**Upgrading from 0.3.0.** 0.3.0 also made `edda`, a link to `.edda/`, in every worktree, and installed its hook as `post-merge` too. Run `edda init` in each worktree: it removes that worktree's link, replaces the `/edda` and `!/edda` ignore lines, removes the `post-merge` hook (putting back yours if Edda had kept it as `post-merge.pre-edda`), and updates the pointer. Commit the changes to `.gitignore`, `.ignore` and `AGENTS.md`/`CLAUDE.md`. Until init runs in a worktree, `edda save` there says so.
+**Upgrading from 0.3.0.** 0.3.0 also made `edda`, a link to `.edda/`, in every worktree, and installed its hook as `post-merge` too. Run `npx edda-ai@latest update` (see [Updating Edda](#updating-edda)) in one worktree, and `edda init` in each of the others: in each worktree, that removes the worktree's link, replaces the `/edda` and `!/edda` ignore lines, removes the `post-merge` hook (putting back yours if Edda had kept it as `post-merge.pre-edda`), and updates the pointer. Commit the changes to `.gitignore`, `.ignore` and `AGENTS.md`/`CLAUDE.md`. Until init runs in a worktree, `edda save` there says so.
 
 ### Limits
 
@@ -56,12 +56,33 @@ Agents keep the record one change at a time, and over time it drifts. The `edda-
 
 It's intended to run on a schedule, such as weekly, with no one watching. Edda doesn't schedule it, but the skill suggests how to if nothing does yet. Whatever needs you, such as a question it couldn't settle, it leaves in the record for the next agent you work with to raise.
 
+## Updating Edda
+
+To update Edda, run:
+
+```sh
+npx edda-ai update
+```
+
+If you installed Edda globally, `edda update` does the same. It asks npm once for the latest version, then installs exactly that version wherever Edda is in use, in this order:
+
+1. **The global install**, when the `edda` that's running is one you installed with `npm install -g`.
+2. **The project's dependency**, when the `package.json` in the current directory lists `edda-ai`. npm updates `package.json`, its lockfile and `node_modules`. The dependency keeps its style, whatever your `.npmrc` says: `0.5.0` becomes `0.6.0`, `^0.5.0` becomes `^0.6.0` and `~0.5.0` becomes `~0.6.0`. Unlike `npm update`, this moves it beyond its range. Any other spec, such as a tag, a URL or a local path, is left as it is, for you to change by hand.
+3. **The project's files**, when the project is set up with Edda, by running the new version's `edda init`. It brings the pointer, the skills, and in git the ignore lines and the hook up to date, and moves an older layout to the current one, just as init does. Like init, it replaces skills you've edited, and leaves the changes for you to commit.
+
+It prints a line before each step, with npm's and init's own output, and ends with `Edda is on <version>.` If a step fails, it stops and says what it had already updated. The project's files come last, so they stay as they were, and running `update` again finishes the job. With nothing to update, it says so and points to `npx edda-ai init`.
+
+**npm only.** `update` uses npm for every step. In a project that uses another package manager and lists `edda-ai`, it still runs npm, which can add a `package-lock.json` and leaves your own lockfile out of date.
+
+**From a version before 0.6.0.** Earlier versions don't have `update`, and `npx edda-ai` runs a copy installed globally or in the project, however old. So the first time, run `npx edda-ai@latest update`. If you installed an older version globally, run `npm install -g edda-ai@latest` once; from then on, `edda update` keeps it up to date.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `edda init` | Sets up Edda: `.edda/index.md` (unless it exists), the pointer in `AGENTS.md`/`CLAUDE.md` and the skills, and in git, the record's branch, this checkout's copy, the ignore lines and the hook |
 | `edda save [message]` | Commits this checkout's changes to the record on the `edda` branch, updates the other worktrees' copies and pushes; the message defaults to `Update the record` |
+| `edda update` | Updates Edda to the latest version on npm: the global install that runs it, the project's `edda-ai` dependency and the project's files, in that order |
 | `edda --help` | Shows usage |
 | `edda --version` | Shows the installed version |
 

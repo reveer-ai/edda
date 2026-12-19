@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { delimiter, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,6 +31,50 @@ export function edda(args, cwd = tempDir()) {
     encoding: "utf8",
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr, cwd };
+}
+
+// The stand-in for npm in test/fixtures/npm/: see the comment at its top for what it acts out.
+export const npmStandIn = join(packageRoot, "test", "fixtures", "npm");
+
+// The environment for running with the stand-in npm first on PATH. `npm` sets what it acts out:
+// `latest` (the version `npm view` answers, by default 9.9.9), `root` (what `npm root -g`
+// answers; unset, it fails) and `fail` (the calls that fail, such as ["install-g"]). Each call is
+// logged to `log`; read it back with npmCalls.
+export function npmEnv(npm = {}, log = join(tempDir(), "npm.log")) {
+  const result = {
+    ...env,
+    PATH: `${npmStandIn}${delimiter}${env.PATH}`,
+    EDDA_NPM_LOG: log,
+    EDDA_NPM_LATEST: npm.latest ?? "9.9.9",
+    EDDA_NPM_FAIL: (npm.fail ?? []).join(","),
+  };
+  if (npm.root) result.EDDA_NPM_ROOT = npm.root;
+  else delete result.EDDA_NPM_ROOT;
+  return result;
+}
+
+// The arguments of each call the stand-in logged, in order.
+export function npmCalls(log) {
+  return existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line).args) : [];
+}
+
+// Runs the CLI with the stand-in npm, set up as npmEnv describes. `bin` runs another copy of the
+// CLI, such as one from installGlobally. It returns the CLI's result and `calls`, the arguments
+// of each npm call in order.
+export function eddaWithNpm(args, cwd = tempDir(), { npm = {}, bin = join(packageRoot, "bin", "edda.js") } = {}) {
+  const log = join(tempDir(), "npm.log");
+  const result = spawnSync(process.execPath, [bin, ...args], { cwd, env: npmEnv(npm, log), encoding: "utf8" });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr, cwd, calls: npmCalls(log) };
+}
+
+// Copies the package into `<root>/edda-ai`, as `npm install -g` would into npm's global folder,
+// and returns the path of that copy's CLI.
+export function installGlobally(root) {
+  const target = join(root, "edda-ai");
+  for (const name of ["bin", "lib", "seed", "skills", "package.json"]) {
+    cpSync(join(packageRoot, name), join(target, name), { recursive: true });
+  }
+  return join(target, "bin", "edda.js");
 }
 
 // Runs git in a directory with the tests' configuration, and returns its output. It throws when
