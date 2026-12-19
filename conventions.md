@@ -1,6 +1,6 @@
 # Conventions
 
-How work is done on Edda. Josh Gillette is the maintainer; these are his rules, with the date he set each one.
+How work is done on edda. Josh Gillette is the maintainer; these are his rules, with the date he set each one.
 
 ## Working with Josh
 
@@ -10,12 +10,12 @@ How work is done on Edda. Josh Gillette is the maintainer; these are his rules, 
 - **`main` changes only through merged PRs.** Rewriting `main`'s history is fine only when Josh asks for it ("Please fix with history rewrite", 2026-11-20). Keep the tree exactly as it was, change only what he asked for, and push with `--force-with-lease` pinned to the old SHA. On 2026-11-15, three force-pushes to `main` outside PRs (each approved in chat) prompted this rule.
 - **Ask before rerunning or repairing anything outside the repository**, such as a failed release job.
 - **Track new work in Linear when it comes up** ("Please open a task to track this work", 2026-11-17), with its own Linear branch and its own OpenSpec change.
-- **Lay out options from the user's side.** Josh reasons about how a choice lands for people using Edda. For EDA-8 he rejected waiting only for npm's listing, since the GitHub release would still be ahead of what users can install; the archived design `wait-for-npm-before-release` has the details.
+- **Lay out options from the user's side.** Josh reasons about how a choice lands for people using edda. For EDA-8 he rejected waiting only for npm's listing, since the GitHub release would still be ahead of what users can install; the archived design `wait-for-npm-before-release` has the details.
 - **Write agent-facing text with Josh, over several rounds**, rather than drafting it in one go. His taste, from settling the pointer block on 2026-11-16:
-  - Don't list examples such as "the code, history and specs". Edda can't assume git, code or specs exist, so say "the work itself".
+  - Don't list examples such as "the code, history and specs". edda can't assume git, code or specs exist, so say "the work itself".
   - Prefer one general, powerful framing to a set of specific rules. He rejected four bullet-point rules as "random and arbitrary".
   - Themes he chose: the record is the project's **memory**, **persistent context** that **outlives every session**; it's **complete**; the test is a fresh agent who **could carry on as if it had been here all along**; and the agent should **take pride** in it.
-- **Don't mention Clare** in anything Edda says (2026-11-15). Josh's original pitch said documentation for people was "Clare's job", and he asked for that to be removed.
+- **Don't mention Clare** in anything edda says (2026-11-15). Josh's original pitch said documentation for people was "Clare's job", and he asked for that to be removed.
 - **Project knowledge goes in this record, not in a tool's private memory** (2026-11-15).
 
 ## Branches, PRs and commits

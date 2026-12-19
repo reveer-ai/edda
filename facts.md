@@ -34,7 +34,7 @@ From its docs ([skills](https://code.claude.com/docs/en/skills), [memory](https:
 ## Other agent tools
 
 - **Zed doesn't search `.edda/`** (Josh, 2026-12-12; whether VS Code does is unchecked). A reading of Zed's source on `main` that day (`crates/worktree`, `crates/project/src/project_search.rs`; partly summarised, not tested) found:
-  - Zed's ignore rules come from `.gitignore`, `.git/info/exclude` and the global excludes file. There's no sign of `.ignore` or `.rgignore`, so Edda's `!/.edda` line doesn't help in Zed.
+  - Zed's ignore rules come from `.gitignore`, `.git/info/exclude` and the global excludes file. There's no sign of `.ignore` or `.rgignore`, so edda's `!/.edda` line doesn't help in Zed.
   - The `file_scan_inclusions` setting (default `[".env*"]`) leaves a matching entry marked ignored but also "always included". The project-search walk appears to yield those entries with "include ignored" off. Open buffers of ignored files are still dropped, though, because that check skips `is_always_included`.
   - VS Code searches with ripgrep, and `search.useIgnoreFiles` is on by default, so it probably honors `.ignore`. Not confirmed.
 
@@ -62,7 +62,7 @@ Checked 2026-11-16.
 - `npm view <pkg>@<missing version>` exits 1 with E404; to test for a version, check `npm view <pkg> versions --json` with `jq`. `--prefer-online` skips the local cache. `gitHead` records the commit a version was published from.
 - The `files` field can include a dot-directory such as `.agents/skills/edda`.
 - In this repository on Josh's Linux machine, `npx edda-ai` runs 0.1.0 from an old global install: `/usr/local/bin/edda`, which links into `/usr/local/lib/node_modules/edda-ai` and belongs to root (checked 2026-12-17). On 2026-12-12 it created a plain `edda/README.md` here. npm's own global folder there is nvm's, so `npm install -g edda-ai@latest` doesn't replace it; it has to be removed by hand. Outside the repository, `npx edda-ai` gets the latest. Until it's removed, run init and save here with `node bin/edda.js`.
-- Inside Edda's own repository, npm counts the repository itself as `edda-ai` at its `package.json` version. So `npx edda-ai@<v>` or `npm exec --package=edda-ai@<v> -- edda`, with `<v>` the checkout's version, installs nothing and runs whatever `edda` is first on `PATH` (the 0.1.0 above), or fails with `edda: not found` if there's none. Another exact version, or `@latest`, gets what was asked for (checked 2026-12-19, npm 11.20.0, checkout at 0.5.0).
+- Inside edda's own repository, npm counts the repository itself as `edda-ai` at its `package.json` version. So `npx edda-ai@<v>` or `npm exec --package=edda-ai@<v> -- edda`, with `<v>` the checkout's version, installs nothing and runs whatever `edda` is first on `PATH` (the 0.1.0 above), or fails with `edda: not found` if there's none. Another exact version, or `@latest`, gets what was asked for (checked 2026-12-19, npm 11.20.0, checkout at 0.5.0).
 - `npm install <pkg>@<v>` keeps a dependency in its section and writes `^<v>` by default. `--save-exact` writes `<v>`. `--no-save-exact --save-prefix=~` writes `~<v>`, even with `save-exact=true` in `.npmrc` (checked 2026-12-19, npm 11.20.0).
 - npm prints `***` in place of anything shaped like a secret, such as a UUID, even in paths: `npm root -g` under a folder named with a UUID prints that segment masked (checked 2026-12-19, npm 11.20.0). There's no setting to turn it off.
 
