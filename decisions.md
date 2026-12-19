@@ -52,6 +52,10 @@ Decided 2026-11-15. `edda init` adds a pointer block to whichever of `AGENTS.md`
 
 Josh settled the block's wording on 2026-11-16, over several rounds; his taste in that wording is in [conventions.md](conventions.md). On 2026-12-04, for EDA-10, he added that if `edda/index.md` is missing, the agent runs `npx edda-ai init` to bring the record into the checkout first, folded into the "Start by reading" sentence rather than a paragraph of its own. On 2026-12-06 he chose the sentence telling agents to save, folded into the same paragraph: "Save each change to it as you make it, with `npx edda-ai save "<what changed>"`." He picked it over a line of its own and over one that gave the reason (unsaved changes are lost when a worktree is removed). The wording is in `lib/init.js` (in `bin/edda.js` before EDA-10), and how init places the block is in the archived OpenSpec change `point-agents-at-record`.
 
+## The name: always lowercase, "edda"
+
+Decided 2026-12-19, while reviewing EDA-16 (PR #15): "\"edda\" should always be presented as lowercase." Text written before then, here and in the repository, says "Edda". New text writes "edda", including at the start of a sentence and in the possessive ("edda's").
+
 ## The package: `edda-ai` on npm
 
 Decided 2026-11-15. The name `edda` on npm belongs to an unrelated restlang package, last updated in 2022. The package README is product documentation for people, not part of a record. Releases are automated (see [conventions.md](conventions.md)).
