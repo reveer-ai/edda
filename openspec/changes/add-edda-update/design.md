@@ -12,7 +12,7 @@ See proposal.md for why and what. What the design builds on:
   - `npm exec --yes --package=edda-ai@<version> -- edda init` runs that version's `init`, using the project's copy when it's that version, and otherwise fetching it into npm's cache.
   - **Inside Edda's own repository, that fails when `<version>` is the checkout's version.** npm counts the repository itself as the package, installs nothing, and runs whatever `edda` comes first on `PATH`. On Josh's Linux machine that was a stale 0.1.0 under `/usr/local`; with none on `PATH`, it fails with `edda: not found`. `npx edda-ai@0.5.0` does the same there, while `@0.4.0` and `@latest` get the version asked for.
   - npm prints `***` in place of anything shaped like a secret, such as a UUID, even inside the path `npm root -g` prints. A global prefix under a folder named with a UUID comes back with that segment masked. There's no setting to turn this off.
-- **The proposal's open question is assumed settled as recommended:** edited skills are replaced without asking. If Josh decides otherwise, decision 3 changes.
+- **Edited skills are replaced without asking**, as the proposal records (Josh, 2026-12-19).
 
 ## Goals / Non-Goals
 

@@ -40,6 +40,6 @@ Out of scope: other package managers, checking for updates automatically, choosi
 - **Tests:** new ones for `update`, run against a stand-in for npm, so they never touch the real registry or the machine's global packages.
 - **Docs:** the README gives `npx edda-ai update` as the way to update, and lists the command.
 
-## Open Questions
+## Decided
 
-1. **Should it ask before replacing a skill someone edited?** Recommended: no, the same as `edda init`.
+- **It doesn't ask before replacing a skill someone edited**, the same as `edda init` (Josh, 2026-12-19, approving the proposal and design).
