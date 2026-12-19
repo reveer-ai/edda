@@ -18,7 +18,7 @@ export function tempDir() {
 const globalConfig = join(tempDir(), "gitconfig");
 writeFileSync(
   globalConfig,
-  "[user]\n\tname = Edda Test\n\temail = test@example.com\n[init]\n\tdefaultBranch = main\n[commit]\n\tgpgSign = false\n",
+  "[user]\n\tname = edda Test\n\temail = test@example.com\n[init]\n\tdefaultBranch = main\n[commit]\n\tgpgSign = false\n",
 );
 export const env = { ...process.env, GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: "1", GIT_CEILING_DIRECTORIES: realpathSync(tmpdir()) };
 for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_AUTHOR_DATE", "GIT_COMMITTER_DATE"]) delete env[name];

@@ -7,9 +7,9 @@ import { update } from "../lib/update.js";
 const usage = `Usage: edda <command>
 
 Commands:
-  init           Set up Edda in this project
+  init           Set up edda in this project
   save [message] Commit and push the record's changes
-  update         Update Edda to the latest version, wherever it's in use here
+  update         Update edda to the latest version, wherever it's in use here
 
 Options:
   -h, --help     Show this help

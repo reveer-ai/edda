@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How `edda update` brings Edda up to date wherever it's already in use: the global `edda` command that ran it, the project's `edda-ai` dependency and the files Edda put in the project, all on the latest version on npm.
+How `edda update` brings edda up to date wherever it's already in use: the global `edda` command that ran it, the project's `edda-ai` dependency and the files edda put in the project, all on the latest version on npm.
 
 ## ADDED Requirements
 
@@ -11,7 +11,7 @@ How `edda update` brings Edda up to date wherever it's already in use: the globa
 
 #### Scenario: One version throughout
 - **GIVEN** npm's `latest` for `edda-ai` is `0.6.0` when `edda update` starts
-- **WHEN** it runs in a project that lists `edda-ai` and is set up with Edda
+- **WHEN** it runs in a project that lists `edda-ai` and is set up with edda
 - **THEN** every install it makes, and the `init` it runs, is of `edda-ai@0.6.0`, and npm is asked for the latest version only once
 
 #### Scenario: An answer that isn't a version
@@ -46,7 +46,7 @@ When the current directory's `package.json` lists `edda-ai` in `dependencies`, `
 - **THEN** `devDependencies` lists `"edda-ai": "^0.6.0"`, and no other section lists `edda-ai`
 
 #### Scenario: No dependency
-- **GIVEN** the current directory has no `package.json`, or one that doesn't list `edda-ai`, and the project is set up with Edda
+- **GIVEN** the current directory has no `package.json`, or one that doesn't list `edda-ai`, and the project is set up with edda
 - **WHEN** someone runs `edda update`
 - **THEN** no `package.json` or lockfile is created or changed
 
@@ -72,20 +72,20 @@ A dependency that is a plain version, alone or after `^` or `~`, SHALL keep that
 When the dependency's spec isn't a plain version, alone or after `^` or `~`, `edda update` SHALL leave `package.json` and the lockfile unchanged, say on stdout that it left the dependency and that it can be updated by hand, and go on with the other steps.
 
 #### Scenario: A tag
-- **GIVEN** `package.json` lists `"edda-ai": "latest"`, and the project is set up with Edda
+- **GIVEN** `package.json` lists `"edda-ai": "latest"`, and the project is set up with edda
 - **WHEN** someone runs `edda update`
 - **THEN** `package.json` is unchanged, stdout says the dependency was left as it is, and the project's files are still updated
 
 #### Scenario: Only a dependency it leaves alone
-- **GIVEN** `package.json` lists `"edda-ai": "file:../edda"`, the project isn't set up with Edda, and the running `edda` isn't a global install
+- **GIVEN** `package.json` lists `"edda-ai": "file:../edda"`, the project isn't set up with edda, and the running `edda` isn't a global install
 - **WHEN** someone runs `edda update`
 - **THEN** stdout says the dependency was left as it is, npm isn't asked for the latest version, nothing changes, and the exit code is 0
 
 ### Requirement: Updates the project's files with the new version's init
-When the project is set up with Edda, `edda update` SHALL run the new version's `edda init` in the current directory, after the global command and the dependency. The project is set up with Edda when the `AGENTS.md` or `CLAUDE.md` at its root holds the pointer block's begin marker, or its root has `.edda`. The root is the repository's root in git, and otherwise the current directory.
+When the project is set up with edda, `edda update` SHALL run the new version's `edda init` in the current directory, after the global command and the dependency. The project is set up with edda when the `AGENTS.md` or `CLAUDE.md` at its root holds the pointer block's begin marker, or its root has `.edda`. The root is the repository's root in git, and otherwise the current directory.
 
 #### Scenario: Files from an older version
-- **GIVEN** a git repository set up by an older Edda, whose skill in `.agents/skills/edda-tend/` was edited
+- **GIVEN** a git repository set up by an older edda, whose skill in `.agents/skills/edda-tend/` was edited
 - **WHEN** someone runs `edda update`
 - **THEN** the project's files are as the new version's `edda init` sets them up, the skill is the new version's, no question was asked, and nothing is committed
 
@@ -104,21 +104,21 @@ When the project is set up with Edda, `edda update` SHALL run the new version's 
 - **WHEN** someone runs `edda update`
 - **THEN** the dependency is updated, and `edda init` doesn't run
 
-### Requirement: Leaves Edda's own repository's files alone
+### Requirement: Leaves edda's own repository's files alone
 When the `package.json` at the project's root is named `edda-ai`, `edda update` SHALL NOT run `edda init`, and SHALL say on stdout that the project's files were left alone and that `node bin/edda.js init` updates them from the checkout. It SHALL still update a global command that ran it.
 
 #### Scenario: Through npx
-- **GIVEN** Edda's own repository, set up with Edda, and `edda` run through npx
+- **GIVEN** edda's own repository, set up with edda, and `edda` run through npx
 - **WHEN** someone runs `edda update` there
 - **THEN** stdout names `node bin/edda.js init`, npm isn't asked for the latest version, nothing changes, and the exit code is 0
 
 #### Scenario: As a global install
-- **GIVEN** Edda's own repository, and the running `edda` is a global install
+- **GIVEN** edda's own repository, and the running `edda` is a global install
 - **WHEN** someone runs `edda update` there
 - **THEN** npm installs the new version globally, stdout names `node bin/edda.js init`, and `edda init` doesn't run
 
 ### Requirement: Refuses when there's nothing to update
-When the running `edda` isn't a global install, the current directory's `package.json` doesn't list `edda-ai`, and the project isn't set up with Edda, `edda update` SHALL say so on stderr, point to `npx edda-ai init`, and exit 1. It SHALL change nothing and not contact the registry.
+When the running `edda` isn't a global install, the current directory's `package.json` doesn't list `edda-ai`, and the project isn't set up with edda, `edda update` SHALL say so on stderr, point to `npx edda-ai init`, and exit 1. It SHALL change nothing and not contact the registry.
 
 #### Scenario: An empty directory
 - **GIVEN** a directory with no `package.json`, no `AGENTS.md`, no `CLAUDE.md` and no `.edda`, and `edda` run through npx
@@ -129,29 +129,29 @@ When the running `edda` isn't a global install, the current directory's `package
 When npm can't say which version is latest, `edda update` SHALL change nothing and exit 1, showing npm's message. When a later step fails, it SHALL stop, say on stderr which step failed and what it had already updated, leave the steps after it undone, and exit 1.
 
 #### Scenario: npm can't be reached
-- **GIVEN** a project set up with Edda
+- **GIVEN** a project set up with edda
 - **WHEN** someone runs `edda update` and npm fails to say which version is latest
 - **THEN** the exit code is 1, stderr includes npm's message, and nothing is installed or changed
 
 #### Scenario: The global install fails
-- **GIVEN** the running `edda` is a global install, and the project lists `edda-ai` and is set up with Edda
+- **GIVEN** the running `edda` is a global install, and the project lists `edda-ai` and is set up with edda
 - **WHEN** someone runs `edda update` and npm fails to install globally
 - **THEN** the exit code is 1, stderr names the global step and says nothing was updated, and `package.json` and the project's files are unchanged
 
 #### Scenario: The dependency fails to install
-- **GIVEN** the project lists `edda-ai` and is set up with Edda
+- **GIVEN** the project lists `edda-ai` and is set up with edda
 - **WHEN** someone runs `edda update` and npm fails to install the dependency
 - **THEN** the exit code is 1, stderr names the dependency step, and the project's files are unchanged
 
 #### Scenario: Init fails
-- **GIVEN** the project lists `edda-ai` and is set up with Edda
+- **GIVEN** the project lists `edda-ai` and is set up with edda
 - **WHEN** someone runs `edda update` and the new version's `edda init` fails
 - **THEN** the exit code is 1, and stderr names the files step and says the dependency was already updated
 
 ### Requirement: Reports each step and the version
-`edda update` SHALL print to stdout a line before each step, naming what it updates and the new version, and pass npm's and `init`'s own output through. When every step succeeds, it SHALL end with `Edda is on <version>.` and exit 0.
+`edda update` SHALL print to stdout a line before each step, naming what it updates and the new version, and pass npm's and `init`'s own output through. When every step succeeds, it SHALL end with `edda is on <version>.` and exit 0.
 
 #### Scenario: A successful update
-- **GIVEN** the project lists `edda-ai` and is set up with Edda, and the new version is `0.6.0`
+- **GIVEN** the project lists `edda-ai` and is set up with edda, and the new version is `0.6.0`
 - **WHEN** someone runs `edda update`
-- **THEN** stdout has a line naming the dependency and `0.6.0`, then a line naming the project's files and `0.6.0`, then `init`'s lines, and ends with `Edda is on 0.6.0.`, and the exit code is 0
+- **THEN** stdout has a line naming the dependency and `0.6.0`, then a line naming the project's files and `0.6.0`, then `init`'s lines, and ends with `edda is on 0.6.0.`, and the exit code is 0

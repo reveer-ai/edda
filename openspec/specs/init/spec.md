@@ -1,7 +1,7 @@
 # init Specification
 
 ## Purpose
-`edda init` sets Edda up in a repository: it gives the project a place for its record, and points agents at it from `AGENTS.md` and `CLAUDE.md`. Running it again is always safe.
+`edda init` sets edda up in a repository: it gives the project a place for its record, and points agents at it from `AGENTS.md` and `CLAUDE.md`. Running it again is always safe.
 
 ## Requirements
 
@@ -171,7 +171,7 @@ Outside a git repository, when there's an `edda/` directory and nothing at `.edd
 - **WHEN** a user runs `edda init` there
 - **THEN** the command prints an error starting with `edda:` that names both, exits with a non-zero status, and changes nothing
 
-### Requirement: Installs Edda's skills
+### Requirement: Installs edda's skills
 `edda init` SHALL write each skill the package ships to `.agents/skills/<name>/` in the project's directory, creating the directories it needs, and report for each whether it installed, updated or left it unchanged. The skills aren't ignored, so the person commits them with the project's code.
 
 #### Scenario: A fresh directory

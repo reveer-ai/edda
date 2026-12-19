@@ -10,7 +10,7 @@ See proposal.md for why and what. What the design builds on:
   - `npx edda-ai` runs a copy installed globally or in the project, even an older one (2026-12-17). `npx edda-ai@latest` gets the latest.
   - `npm install edda-ai@<version>` keeps a dependency in its section, such as `devDependencies`, and updates the lockfile and `node_modules`. It writes the range as `^<version>`, or as `.npmrc` says. `--save-exact` writes `<version>`. `--no-save-exact --save-prefix=~` writes `~<version>`, even with `save-exact=true` in `.npmrc`.
   - `npm exec --yes --package=edda-ai@<version> -- edda init` runs that version's `init`, using the project's copy when it's that version, and otherwise fetching it into npm's cache.
-  - **Inside Edda's own repository, that fails when `<version>` is the checkout's version.** npm counts the repository itself as the package, installs nothing, and runs whatever `edda` comes first on `PATH`. On Josh's Linux machine that was a stale 0.1.0 under `/usr/local`; with none on `PATH`, it fails with `edda: not found`. `npx edda-ai@0.5.0` does the same there, while `@0.4.0` and `@latest` get the version asked for.
+  - **Inside edda's own repository, that fails when `<version>` is the checkout's version.** npm counts the repository itself as the package, installs nothing, and runs whatever `edda` comes first on `PATH`. On Josh's Linux machine that was a stale 0.1.0 under `/usr/local`; with none on `PATH`, it fails with `edda: not found`. `npx edda-ai@0.5.0` does the same there, while `@0.4.0` and `@latest` get the version asked for.
   - npm prints `***` in place of anything shaped like a secret, such as a UUID, even inside the path `npm root -g` prints. A global prefix under a folder named with a UUID comes back with that segment masked. There's no setting to turn this off.
 - **Edited skills are replaced without asking**, as the proposal records (Josh, 2026-12-19).
 
@@ -44,12 +44,12 @@ The project's root is where `init` works: the repository's root in git (`findRep
 | The project's dependency | The current directory's `package.json` lists `edda-ai` in `dependencies`, `devDependencies` or `optionalDependencies` | `npm install edda-ai@<version>`, keeping its style (decision 4) |
 | The project's files | The root's `AGENTS.md` or `CLAUDE.md` holds the pointer block's begin marker, or the root has `.edda` | `npm exec --yes --package=edda-ai@<version> -- edda init`, in the current directory |
 
-**The pointer block is the sign of a project set up with Edda.** It's committed with the code, so it's there in a fresh clone that has no `.edda/` yet, and in every layout from 0.2.0 on: `edda/`, the `edda` link and `.edda/`. `.edda` counts too, for a project whose pointer was removed by hand but whose record is still there. Init puts the pointer back in that case.
+**The pointer block is the sign of a project set up with edda.** It's committed with the code, so it's there in a fresh clone that has no `.edda/` yet, and in every layout from 0.2.0 on: `edda/`, the `edda` link and `.edda/`. `.edda` counts too, for a project whose pointer was removed by hand but whose record is still there. Init puts the pointer back in that case.
 
 `npm root -g` runs locally and needs no network. If it fails, as when npm isn't on `PATH`, the command doesn't count as a global install.
 
 *Alternatives:*
-- Look for Edda's skills, `.agents/skills/edda-*`. Rejected: only 0.5.0 and later install them, and a project set up by 0.4.0 would read as not set up.
+- Look for edda's skills, `.agents/skills/edda-*`. Rejected: only 0.5.0 and later install them, and a project set up by 0.4.0 would read as not set up.
 - Look for the `edda` branch. Rejected: it exists only in git, and it needs a fetch to be sure in a fresh clone. The pointer already answers the question.
 
 ### 3. Fixed order: global command, then dependency, then files, stopping at the first failure
@@ -72,7 +72,7 @@ A dependency already on the version is still installed. That leaves `package.jso
 
 *Alternative:* plain `npm install edda-ai@<version>`. Rejected, because it quietly turns a pinned version into a `^` range.
 
-### 5. In Edda's own repository, the files are left alone
+### 5. In edda's own repository, the files are left alone
 
 When the root's `package.json` is named `edda-ai`, the project's files don't count as a copy to update. `update` says they were left alone, and that `node bin/edda.js init` updates them from the checkout. The global command still updates.
 
@@ -82,15 +82,15 @@ Two reasons. A release's `init` there would set the repository up as that releas
 
 ### 6. Output: a line per step, npm's own output, then the version
 
-Before each step, `update` prints a line to stdout naming the copy and the version, such as `Updating the project's edda-ai dependency to 0.6.0.` npm's output and `init`'s lines pass straight through, so progress and errors show as they happen. On success it ends with `Edda is on 0.6.0.` and exits 0.
+Before each step, `update` prints a line to stdout naming the copy and the version, such as `Updating the project's edda-ai dependency to 0.6.0.` npm's output and `init`'s lines pass straight through, so progress and errors show as they happen. On success it ends with `edda is on 0.6.0.` and exits 0.
 
-A failed step throws, so the CLI prints `edda: ` and which step failed and what was already updated, to stderr, and exits 1. npm's own message above it explains why, so Edda doesn't repeat it. The output of `npm view` and `npm root -g` is captured, because `update` reads it. If `npm view` fails, its message is included, since nothing else would show it.
+A failed step throws, so the CLI prints `edda: ` and which step failed and what was already updated, to stderr, and exits 1. npm's own message above it explains why, so edda doesn't repeat it. The output of `npm view` and `npm root -g` is captured, because `update` reads it. If `npm view` fails, its message is included, since nothing else would show it.
 
 *Alternative:* capture everything and print a summary. Rejected, because installs can be slow and npm's errors are what the user needs to see.
 
-### 7. npm runs from `PATH`, with Edda's environment
+### 7. npm runs from `PATH`, with edda's environment
 
-`lib/update.js` runs npm with `spawnSync`. On Windows that needs a shell to find `npm.cmd`, so there the arguments are quoted for `cmd.exe`, which matters for `--save-prefix=^`: `^` is `cmd.exe`'s escape character. The arguments are fixed flags, the package name and a version already checked to be `x.y.z`, so nothing from the project reaches the shell. The environment passes through unchanged, so the user's registry, proxy and cache settings apply. Edda doesn't run `sudo`: if the global folder needs it, npm fails with `EACCES`, `update` stops before the dependency and the files, and npm's message says why.
+`lib/update.js` runs npm with `spawnSync`. On Windows that needs a shell to find `npm.cmd`, so there the arguments are quoted for `cmd.exe`, which matters for `--save-prefix=^`: `^` is `cmd.exe`'s escape character. The arguments are fixed flags, the package name and a version already checked to be `x.y.z`, so nothing from the project reaches the shell. The environment passes through unchanged, so the user's registry, proxy and cache settings apply. edda doesn't run `sudo`: if the global folder needs it, npm fails with `EACCES`, `update` stops before the dependency and the files, and npm's message says why.
 
 ### 8. `edda update` takes no arguments
 
@@ -112,7 +112,7 @@ Tests cover:
 - each copy alone, and all three together, in git and outside it;
 - a project set up by an older layout, found by its pointer block;
 - each range style, `.npmrc` with `save-exact`, and a spec that's left alone;
-- Edda's own repository, with and without a global install;
+- edda's own repository, with and without a global install;
 - a masked global path;
 - a failing `view`, and each failing install, which leave the later steps undone and exit 1;
 - the order of the steps, and the same version in each;

@@ -25,7 +25,7 @@ test("a failing git command's message reaches standard error as edda: <message>"
 
 test("a test repository commits and pushes with no global git configuration of the machine's", () => {
   const { cwd, origin } = repo();
-  assert.equal(git(cwd, ["config", "--global", "user.name"]), "Edda Test");
+  assert.equal(git(cwd, ["config", "--global", "user.name"]), "edda Test");
   assert.equal(git(cwd, ["config", "--show-origin", "--get", "init.defaultBranch"]).startsWith(`file:${env.GIT_CONFIG_GLOBAL}`), true);
   assert.equal(git(origin, ["rev-parse", "main"]), git(cwd, ["rev-parse", "main"]));
 });

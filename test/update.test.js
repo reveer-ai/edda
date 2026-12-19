@@ -31,7 +31,7 @@ function setUpRepo(files = {}) {
   const { cwd } = repo({ files: { "README.md": "# Project\n", ...files } });
   const result = edda(["init"], cwd);
   assert.equal(result.status, 0, result.stderr);
-  commit(cwd, "Set up Edda");
+  commit(cwd, "Set up edda");
   return cwd;
 }
 
@@ -54,7 +54,7 @@ test("a global install updates itself globally", () => {
   const { status, stdout, stderr, calls } = eddaWithNpm(["update"], tempDir(), { bin, npm });
   assert.equal(status, 0, stderr);
   assert.deepEqual(globalInstalls(calls), [globalCall]);
-  assert.deepEqual(lines(stdout), ["Updating the global edda command to 9.9.9.", "added 1 package (stand-in, global)", "Edda is on 9.9.9."]);
+  assert.deepEqual(lines(stdout), ["Updating the global edda command to 9.9.9.", "added 1 package (stand-in, global)", "edda is on 9.9.9."]);
 });
 
 test("a global install is found when npm masks part of its folder's path", () => {
@@ -100,7 +100,7 @@ for (const [before, after, flags] of [
       for (const other of ["dependencies", "devDependencies", "optionalDependencies"]) {
         if (other !== section) assert.equal(pkg[other], undefined);
       }
-      assert.deepEqual(lines(stdout), ["Updating the project's edda-ai dependency to 9.9.9.", "added 1 package (stand-in)", "Edda is on 9.9.9."]);
+      assert.deepEqual(lines(stdout), ["Updating the project's edda-ai dependency to 9.9.9.", "added 1 package (stand-in)", "edda is on 9.9.9."]);
       assert.deepEqual(execs(calls), [], "a project that isn't set up doesn't get init");
     });
   }
@@ -177,7 +177,7 @@ test("a project that lists edda-ai but isn't set up gets only its dependency upd
   assert.equal(existsSync(join(cwd, ".edda")), false);
 });
 
-test("in Edda's own repository, update leaves the project's files alone without asking npm for a version", () => {
+test("in edda's own repository, update leaves the project's files alone without asking npm for a version", () => {
   const { cwd } = repo({ files: { "AGENTS.md": pointer, "package.json": JSON.stringify({ name: "edda-ai", version: "0.6.0" }) } });
   const before = snapshot(cwd);
   const { status, stdout, stderr, calls } = eddaWithNpm(["update"], cwd);
@@ -240,7 +240,7 @@ test("when npm's answer isn't a version, update changes nothing", () => {
 
 // Updating.
 
-test("a project set up with Edda gets the new version's init, which replaces an edited skill", () => {
+test("a project set up with edda gets the new version's init, which replaces an edited skill", () => {
   const cwd = setUpRepo();
   const head = git(cwd, ["rev-parse", "HEAD"]);
   writeFileSync(join(cwd, skillPath), "My own version of the skill.\n");
@@ -249,7 +249,7 @@ test("a project set up with Edda gets the new version's init, which replaces an 
   assert.deepEqual(calls, [["root", "-g"], ["view", "edda-ai@latest", "version"], initCall]);
   assert.equal(lines(stdout)[0], "Updating the project's files to 9.9.9.");
   assert.match(stdout, /Updated the edda-tend skill in \.agents\/skills\//);
-  assert.equal(lines(stdout).at(-1), "Edda is on 9.9.9.");
+  assert.equal(lines(stdout).at(-1), "edda is on 9.9.9.");
   assert.equal(readFileSync(join(cwd, skillPath), "utf8"), skill);
   assert.equal(git(cwd, ["rev-parse", "HEAD"]), head, "nothing is committed");
 });
@@ -285,7 +285,7 @@ for (const where of ["in git", "outside git"]) {
       "Updating the project's files to 0.6.0.",
     ]);
     assert.ok(out.indexOf(steps[2]) < out.findIndex((line) => line.includes("edda-tend skill")), "init's lines come after the files step's line");
-    assert.equal(out.at(-1), "Edda is on 0.6.0.");
+    assert.equal(out.at(-1), "edda is on 0.6.0.");
     assert.equal(readJson(join(cwd, "package.json")).devDependencies["edda-ai"], "~0.6.0");
     assert.equal(readJson(join(cwd, "package-lock.json")).packages["node_modules/edda-ai"].version, "0.6.0");
     assert.equal(readFileSync(join(cwd, skillPath), "utf8"), skill);
@@ -310,13 +310,13 @@ test("a dependency that's left alone doesn't stop the project's files from updat
   assert.equal(status, 0, stderr);
   assert.equal(lines(stdout)[0], `package.json lists edda-ai as "latest", so update left it as it is; change it by hand to update it.`);
   assert.equal(lines(stdout)[1], "Updating the project's files to 9.9.9.");
-  assert.equal(lines(stdout).at(-1), "Edda is on 9.9.9.");
+  assert.equal(lines(stdout).at(-1), "edda is on 9.9.9.");
   assert.deepEqual(installs(calls), []);
   assert.deepEqual(execs(calls), [initCall]);
   assert.equal(readFileSync(join(cwd, "package.json"), "utf8"), before);
 });
 
-test("in Edda's own repository, a global install still updates, and init doesn't run", () => {
+test("in edda's own repository, a global install still updates, and init doesn't run", () => {
   const { bin, npm } = globalInstall();
   const { cwd } = repo({ files: { "AGENTS.md": pointer, "package.json": JSON.stringify({ name: "edda-ai", version: "0.6.0" }) } });
   const before = snapshot(cwd);
@@ -327,8 +327,8 @@ test("in Edda's own repository, a global install still updates, and init doesn't
   assert.deepEqual(lines(stdout), [
     "Updating the global edda command to 9.9.9.",
     "added 1 package (stand-in, global)",
-    "This is Edda's own repository, so update left the project's files alone; node bin/edda.js init updates them from the checkout.",
-    "Edda is on 9.9.9.",
+    "This is edda's own repository, so update left the project's files alone; node bin/edda.js init updates them from the checkout.",
+    "edda is on 9.9.9.",
   ]);
   assert.deepEqual(snapshot(cwd), before);
 });
@@ -351,7 +351,7 @@ test("a failed global install stops update before the dependency and the files",
   assert.match(stderr, /edda: updating the global edda command to 9\.9\.9 failed, so update stopped and nothing was updated; once it's fixed, run edda update again/);
   assert.deepEqual(installs(calls), []);
   assert.deepEqual(execs(calls), []);
-  assert.doesNotMatch(stdout, /Edda is on/);
+  assert.doesNotMatch(stdout, /edda is on/);
   assert.deepEqual(snapshot(cwd), before);
 });
 
@@ -372,5 +372,5 @@ test("a failed init says the dependency was already updated", () => {
   assert.equal(status, 1);
   assert.match(stderr, /edda: updating the project's files to 9\.9\.9 failed, so update stopped and the project's edda-ai dependency was already updated/);
   assert.deepEqual(execs(calls), [initCall]);
-  assert.doesNotMatch(stdout, /Edda is on/);
+  assert.doesNotMatch(stdout, /edda is on/);
 });

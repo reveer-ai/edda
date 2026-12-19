@@ -259,7 +259,7 @@ test("with the link an earlier version made, save saves, says to run edda init, 
   writeFileSync(join(record(cwd), "index.md"), "# Edited\n");
   const { stdout } = ok(edda(["save", "With the old link"], cwd));
   assert.equal(git(origin, ["log", "-1", "--format=%s", "refs/heads/edda"]), "With the old link");
-  assert.match(stdout, /earlier version of Edda made\. Run edda init to remove it/);
+  assert.match(stdout, /earlier version of edda made\. Run edda init to remove it/);
   assert.ok(lstatSync(join(cwd, "edda")).isSymbolicLink());
 });
 
