@@ -65,6 +65,7 @@ Checked 2026-11-16.
 - Inside edda's own repository, npm counts the repository itself as `edda-ai` at its `package.json` version. So `npx edda-ai@<v>` or `npm exec --package=edda-ai@<v> -- edda`, with `<v>` the checkout's version, installs nothing and runs whatever `edda` is first on `PATH` (the 0.1.0 above), or fails with `edda: not found` if there's none. Another exact version, or `@latest`, gets what was asked for (checked 2026-12-19, npm 11.20.0, checkout at 0.5.0).
 - `npm install <pkg>@<v>` keeps a dependency in its section and writes `^<v>` by default. `--save-exact` writes `<v>`. `--no-save-exact --save-prefix=~` writes `~<v>`, even with `save-exact=true` in `.npmrc` (checked 2026-12-19, npm 11.20.0).
 - npm prints `***` in place of anything shaped like a secret, such as a UUID, even in paths: `npm root -g` under a folder named with a UUID prints that segment masked (checked 2026-12-19, npm 11.20.0). There's no setting to turn it off.
+- To update edda in a project, run `npx edda-ai update` (0.6.0 and later). A copy before 0.6.0 answers `Unknown command: update`, so the first time it's `npx edda-ai@latest update`, and an older global install needs `npm install -g edda-ai@latest` once. In edda's own repository, `update` only updates a global install that runs it; the repository's own files come from the checkout, with `node bin/edda.js init` (2026-12-20).
 
 ## GitHub
 

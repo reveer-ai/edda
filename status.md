@@ -12,12 +12,12 @@ Where things stand, as of 2026-12-19. Update this as things change; Linear, git 
 
 - 0.2.0 was published 2026-11-17 by the release workflow, with provenance (`gitHead` `e2ef0ad`). 0.1.0 was published by hand on 2026-11-16 by the npm user `joshtg`.
 - GitHub releases `v0.1.0` and `v0.2.0` exist too. `v0.2.0` needed a rerun of the `github-release` job, which is what EDA-8 fixed.
-- `edda-ai` 0.5.0 is `latest` on npm (published 2026-12-16 by the release workflow, `gitHead` `e6362d1`), with GitHub release `v0.5.0`. 0.4.0 was published 2026-12-12 (`gitHead` `013e33c`), with GitHub release `v0.4.0`. 0.3.0 was published 2026-12-07 (`gitHead` `70ace10`), with GitHub release `v0.3.0`. Its run created the release without a rerun, so EDA-8's fix works.
+- `edda-ai` 0.6.0 is `latest` on npm (published 2026-12-20 by the release workflow, `gitHead` `612515b`), with GitHub release `v0.6.0`. It's the first version with `edda update`. 0.5.0 was published 2026-12-16 (`gitHead` `e6362d1`), with GitHub release `v0.5.0`. 0.4.0 was published 2026-12-12 (`gitHead` `013e33c`), with GitHub release `v0.4.0`. 0.3.0 was published 2026-12-07 (`gitHead` `70ace10`), with GitHub release `v0.3.0`. Its run created the release without a rerun, so EDA-8's fix works.
 - On 2026-12-07 `main` was rewritten at Josh's request to fold the 0.3.0 bump into EDA-11's squash commit: `883c3ad` became `70ace10`, same tree plus the bump, same author and dates, with one added sentence in the message. GitHub's signature on the old squash commit didn't carry over. PR #12 (EDA-12, the separate release PR) was closed unmerged; EDA-12 is Done. The record's commit "Record that EDA-11 merged" (`04cb0c0`) has the trailer `Code: 883c3ad`, which is no longer on `main`; it means `70ace10`. Other clones of `main` at `883c3ad` need `git reset --hard origin/main`.
 
 ## Linear
 
-- EDA-16 (an `edda update` command) is In Progress: Josh approved PR #15 on 2026-12-19. Its last commit (`584d8cd`) archives the change as `2026-12-19-add-edda-update` and bumps `package.json` to 0.6.0, so merging it releases 0.6.0. It waits for Josh to say merge (or merge it himself). `update` doesn't recognise 0.1.0 projects, so the open question below about migrating them stays open.
+- EDA-16 (an `edda update` command) is Done: PR #15 was archived and bumped in its last commit, and merged 2026-12-20 as `612515b`, at Josh's request. Linear's GitHub integration moved it to Done.
 - EDA-15 (an `edda-tend` skill that tends the record) is Done: PR #14 was archived and bumped in its last commit, and merged 2026-12-16 as `e6362d1`. Linear's GitHub integration moved it to Done.
 - EDA-13 (keep the record only at `.edda/`) is Done: PR #13 was archived and bumped in its last commit, and merged 2026-12-12 as `013e33c`. Linear's GitHub integration moved it to Done. EDA-14 (`edda save` can't push when origin is a relative path) is in Backlog.
 - Done: EDA-1, EDA-2, EDA-3, EDA-4, EDA-5, EDA-8, EDA-9, EDA-10 (Linear's GitHub integration moved EDA-10 to Done when #10 merged). EDA-11 (relink the record after a pull, #11) and EDA-12 (release 0.3.0) are Done. EDA-7 is a duplicate of EDA-3. EDA-6 is "TBD", blank and in Backlog, kept to fill in later (Linear won't allow an empty title).
@@ -42,4 +42,4 @@ Not settled. Ask Josh; don't settle them yourself.
 
 - **The principle "Agents keep the record; people decide"** says agents never decide. Josh pointed out on 2026-11-16 that agents make decisions too, and that those should be recorded. One option an agent floated: record who made each decision and why, so a person can tell an agent's call from their own. How to reword it isn't settled.
 - **Where to name who decided.** The record attributes decisions to Josh, and the EDA-5 design does too, but the EDA-8 design doesn't. Which place should say who decided hasn't been confirmed with Josh.
-- **A migration command (`edda update`)** for 0.1.0 records in `edda/README.md`. Deferred on 2026-11-16.
+- **Migrating 0.1.0 records** in `edda/README.md`. Deferred on 2026-11-16. `edda update` (0.6.0) doesn't do it: it doesn't recognise a 0.1.0 project as set up, since it has no pointer block.
