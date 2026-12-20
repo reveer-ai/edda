@@ -525,7 +525,7 @@ test("running init again leaves exactly one chained post-checkout hook, and the 
   assert.equal(read(cwd, ".git/hooks/post-merge"), "#!/bin/sh\n# post-merge\nexit 0\n");
 });
 
-// The post-merge hook 0.3.0 installed: Edda's script, chaining the project's own hook.
+// The post-merge hook 0.3.0 installed: edda's script, chaining the project's own hook.
 const oldPostMerge = "#!/bin/sh\n# edda-ai hook. edda init installs this file as post-checkout and post-merge, and rewrites it on\n# every run, so don't edit it.\nexit 0\n";
 
 test("a project's post-merge hook that an earlier version chained is put back, and runs on a pull", () => {
@@ -546,13 +546,13 @@ test("a project's post-merge hook that an earlier version chained is put back, a
   assert.equal(readFileSync(log, "utf8"), "post-merge 0\n");
 });
 
-test("Edda's post-merge hook from an earlier version is removed", () => {
+test("edda's post-merge hook from an earlier version is removed", () => {
   const { cwd } = repo({ origin: "none" });
   const hook = join(cwd, ".git", "hooks", "post-merge");
   writeFileSync(hook, oldPostMerge);
   chmodSync(hook, 0o755);
   const { stdout } = init(cwd);
-  assert.match(stdout, /Removed Edda's post-merge hook/);
+  assert.match(stdout, /Removed edda's post-merge hook/);
   assert.equal(existsSync(hook), false);
 });
 
@@ -621,7 +621,7 @@ test("init removes the link an earlier version made in its own worktree only, an
   writeFileSync(join(cwd, ".edda", "index.md"), "# Unsaved\n");
   const copies = [snapshot(record(cwd)), snapshot(record(linked))];
   const { stdout } = init(cwd);
-  assert.match(stdout, /Removed .*edda, the link to the record's copy that an earlier version of Edda made/);
+  assert.match(stdout, /Removed .*edda, the link to the record's copy that an earlier version of edda made/);
   assertCopy(cwd);
   assert.ok(lstatSync(join(linked, "edda")).isSymbolicLink(), "the linked worktree keeps its link");
   assert.equal(read(cwd, ".git/info/exclude"), "/edda\n/.edda\n");

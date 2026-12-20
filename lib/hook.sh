@@ -3,7 +3,7 @@
 # don't edit it.
 # It gives a worktree its copy of the record after a checkout, git worktree add included: a
 # detached checkout of the edda branch at .edda/. It never changes an existing .edda. A hook of
-# the same name the project had before Edda's is kept as <name>.pre-edda, and runs first, with
+# the same name the project had before edda's is kept as <name>.pre-edda, and runs first, with
 # the same arguments and exit status.
 
 status=0

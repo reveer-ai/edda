@@ -13,7 +13,7 @@ The `edda-ai` package SHALL include a skill named `edda-tend`, in the Agent Skil
 - **THEN** its frontmatter has `name: edda-tend` and a description that mentions tending the record
 
 ### Requirement: Changes only the record
-A pass SHALL change nothing but the record in `.edda/`. It SHALL read whatever it can reach (the work, its history, trackers and other tools) as evidence, but SHALL NOT change code, specs, trackers, docs, skills or Edda's installed files, and SHALL NOT open a pull request.
+A pass SHALL change nothing but the record in `.edda/`. It SHALL read whatever it can reach (the work, its history, trackers and other tools) as evidence, but SHALL NOT change code, specs, trackers, docs, skills or edda's installed files, and SHALL NOT open a pull request.
 
 #### Scenario: A pass finds a stale claim and a bug
 - **GIVEN** a record that describes behavior the code no longer has, and code with an apparent bug

@@ -97,7 +97,7 @@ Outside a git repository, where the record is a plain directory with no history,
 - **THEN** the command prints an error starting with `edda:` that says to run `edda init`, exits with a non-zero status, and changes nothing
 
 ### Requirement: Points out the link earlier versions made
-When the worktree `edda save` runs in still has an `edda` link to its `.edda`, as an earlier version of `edda init` made it, `edda save` SHALL save as usual, then say that the worktree has the link from an earlier version of Edda and that running `edda init` removes it. It SHALL NOT remove the link itself.
+When the worktree `edda save` runs in still has an `edda` link to its `.edda`, as an earlier version of `edda init` made it, `edda save` SHALL save as usual, then say that the worktree has the link from an earlier version of edda and that running `edda init` removes it. It SHALL NOT remove the link itself.
 
 #### Scenario: Old link
 - **GIVEN** a worktree where `edda` is a symbolic link to `.edda`, with a change in the record
